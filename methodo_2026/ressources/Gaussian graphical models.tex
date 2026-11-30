@@ -1,0 +1,123 @@
+\section{Gaussian Graphical Models}
+
+
+Posons l'hypothèse que le vecteur aléatoire
+$X = (X_1,\ldots,X_p)^T$ suit une loi gaussienne multivariée
+de matrice de covariance $\Sigma^*$. \\
+
+\subsection{Matrice de covariance, de précision et dépendances conditionnelles}
+
+ On rappelle que la matrice de covariance correspond à : 
+
+\[
+\Sigma^* =
+\begin{pmatrix}
+\operatorname{Var}(X_1) & \operatorname{Cov}(X_1,X_2) & \cdots & \operatorname{Cov}(X_1,X_p)\\
+\operatorname{Cov}(X_2,X_1) & \operatorname{Var}(X_2) & \cdots & \operatorname{Cov}(X_2,X_p)\\
+\vdots & \vdots & \ddots & \vdots\\
+\operatorname{Cov}(X_p,X_1) & \operatorname{Cov}(X_p,X_2) & \cdots & \operatorname{Var}(X_p)
+\end{pmatrix}
+\]
+\\
+Et la matrice de précision à : 
+\[
+\Theta^* = (\Sigma^*)^{-1}
+\]
+
+La covariance entre $X_j$ et $X_l$ conditionnellement aux autres variables s'écrit :
+\begin{equation}
+    c_{jl} = \operatorname{Cov}\left(X_j, X_l \mid X_k,\ k \neq j,l\right)
+    \label{eq:covariance_conditionnelle}
+\end{equation}
+
+Les nœuds $j$ et $l$ sont reliés par une arête si et seulement si :
+\begin{equation}
+    c_{jl} \neq 0
+\end{equation}
+
+Attention, dans le cadre gaussien, la nullité de la covariance marginale équivaut à l'indépendance. Ce n'est pas forcément le cas avec la covariance conditionnelle ! 
+Il y a donc une structure de dépendance conditionnelle lorsque la covariance conditionnelle est non nulle, ce qui se modélise par la présence d'une arête.
+
+On a ainsi la propriété suivante :
+
+\[
+c_{jl} = 0 \iff \Theta^*_{jl} = 0
+\]
+
+Soit $G=(V,E)$ un graphe non orienté, où l'ensemble des sommets est
+$V=\{1,\ldots,p\}$ et l'ensemble des arêtes est défini par :
+
+\[
+E =
+\left\{
+(j,l) : c_{jl}=0,\ (j,l)\in V^2,\ j\neq l
+\right\}
+=
+\left\{
+(j,l) : \Theta^*_{jl}=0,\ (j,l)\in V^2,\ j\neq l
+\right\}.
+\]
+
+Estimer E revient ainsi à identifier la localisation des éléments non nuls dans la matrice de précision. \\
+
+
+\subsection{Eléments d'approfondissement évoqués le 4/11}
+
+
+\[
+\theta_{jl}=0
+\iff
+f(x_j,x_l,x_s)=h(x_j,x_s)\,g(x_l,x_s)
+\iff
+X_j\perp X_l\mid X_s
+\iff
+c_{jl}=0
+\]
+
+
+\begin{itemize}
+
+    \item \textbf{Propriété de factorisation (Factorization property) :}
+
+    \[
+    f(x_1,\ldots,x_p)
+    =
+    \frac{1}{Z}
+    \prod_{C\in\mathcal{C}}
+    \psi_C(x_C),
+    \]
+    où $\mathcal{C}$ désigne l'ensemble des cliques du graphe, 
+    $\psi_C$ les fonctions potentielles associées à chaque clique et
+    $Z$ la constante de normalisation.
+
+    \item \textbf{Propriété de Markov :}
+
+    Il existe un ensemble $S$ qui sépare les ensembles de nœuds
+    $A$ et $B$ dans le graphe :
+    \[
+    A \longrightarrow S \longrightarrow B.
+    \]
+
+    Cela implique l'indépendance conditionnelle :
+    \[
+    X_A \perp X_B \mid X_S.
+    \]
+
+    \item \textbf{Théorème de Hammersley-Clifford :}
+
+    Sous les conditions appropriées (notamment une distribution
+    strictement positive), la propriété de Markov est équivalente
+    à la propriété de factorisation :
+    \[
+    \boxed{
+    \text{Propriété de Markov}
+    \iff
+    \text{Propriété de factorisation}.
+    }
+    \]
+
+\end{itemize}
+
+
+
+\subsection{article secondaire}
