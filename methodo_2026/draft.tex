@@ -1,0 +1,250 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{float}       % for the [H] placement option
+\usepackage{subcaption}
+\usepackage{booktabs,tabularx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc}
+
+% ---------- Macros ----------
+\newcommand{\indep}{\perp\!\!\!\perp}
+
+% ---------- Environments ----------
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}[proposition]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}[proposition]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+
+% ---------- TikZ styles ----------
+\tikzset{
+  vertex/.style={circle, draw, thick, minimum size=1.3cm, font=\small, align=center},
+  link/.style={thick}
+}
+
+\title{PFE}
+\author{Horace BODJONA}
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+\newpage
+
+\section{Marginal and conditional independence}
+
+Let $X = (X_1, \dots, X_p)^\top \sim \mathcal{N}_p(0, \Sigma)$ with
+$\Sigma \succ 0$, let $\Theta = \Sigma^{-1}$ be the precision matrix, and let
+$G = (V, E)$ be a graph on $V = \{1, \dots, p\}$. In a graphical model, the
+notion of interest is conditional independence. For a Gaussian vector,
+$\Sigma_{jk} = 0$ expresses the marginal independence of $X_j$ and $X_k$,
+whereas $\Theta_{jk} = 0$ expresses their conditional independence given all
+the other variables, as stated in the following proposition.
+
+\begin{proposition}\label{prop:classical}
+For $j \neq k$,
+\[
+  \Theta_{jk} = 0 \iff X_j \indep X_k \mid X_{V \setminus \{j,k\}} .
+\]
+\end{proposition}
+
+Write $B = V \setminus \{j,k\}$. The proof relies on the following
+characterisation.
+
+\begin{lemma}[Factorisation criterion]\label{lem:facto}
+If the density $f$ of $X$ is strictly positive, then
+\[
+  X_j \indep X_k \mid X_B \iff
+  f(x) = g(x_j, x_B)\, h(x_k, x_B) \text{ for some functions } g, h .
+\]
+\end{lemma}
+
+\begin{proof}
+($\Rightarrow$) Write $f(x) = f(x_j \mid x_B)\, f(x_k \mid x_B)\, f(x_B)$.
+($\Leftarrow$) Let $G = \int g \, dx_j$ and $H = \int h \, dx_k$. Then
+$f(x_B) = G H$, so $f(x_j, x_k \mid x_B) = (g/G)(h/H)$ is the product of a
+density in $x_j$ and a density in $x_k$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:classical}]
+We have $f(x) \propto \exp(-\tfrac12 x^\top \Theta x)$ and
+\[
+  \tfrac12 x^\top \Theta x = \Theta_{jk} x_j x_k + q_j(x_j, x_B) + q_k(x_k, x_B),
+\]
+with $q_j = \tfrac12 \Theta_{jj} x_j^2 + x_j \Theta_{jB} x_B
++ \tfrac12 x_B^\top \Theta_{BB} x_B$ and
+$q_k = \tfrac12 \Theta_{kk} x_k^2 + x_k \Theta_{kB} x_B$.
+
+($\Leftarrow$) If $\Theta_{jk} = 0$, then $f \propto e^{-q_j} e^{-q_k}$
+factorises, and Lemma~\ref{lem:facto} gives the result.
+
+($\Rightarrow$) By Lemma~\ref{lem:facto}, $\log f = a(x_j, x_B) + b(x_k, x_B)$.
+Any such function satisfies, for fixed $x_B$,
+\[
+  \log f(x_j, x_k) - \log f(x_j, 0) - \log f(0, x_k) + \log f(0, 0) = 0 .
+\]
+For the quadratic form, the terms $q_j$ and $q_k$ cancel in the same way, and
+the combination equals $-\Theta_{jk} x_j x_k$. Hence $\Theta_{jk} x_j x_k = 0$
+for all $x_j, x_k$, so $\Theta_{jk} = 0$.
+\end{proof}
+
+The graph is therefore defined by the support of $\Theta$, not by that of
+$\Sigma$. Neither notion implies the other, as the next two examples show.
+
+\begin{example}[Common cause: marginal dependence, conditional independence]
+Ice cream sales and the number of drownings are correlated, hence marginally
+dependent. But if temperature is their only common cause, they are
+conditionally independent given temperature:
+\[
+  \text{Ice cream} \indep \text{Drownings} \mid \text{Temperature} .
+\]
+In the two-node graph, Ice cream and Drownings are linked
+(Figure~\ref{fig:icecream}, left). As soon as temperature is added, the edge
+disappears (Figure~\ref{fig:icecream}, right).
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.4\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[vertex] (G) {Ice\\cream};
+  \node[vertex, right=1.8cm of G] (N) {Drown-\\ings};
+  \draw[link] (G) -- (N);
+\end{tikzpicture}
+\caption{Without temperature}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.55\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[vertex] (G) {Ice\\cream};
+  \node[vertex, right=0.8cm of G] (T) {Temper-\\ature};
+  \node[vertex, right=0.8cm of T] (N) {Drown-\\ings};
+  \draw[link] (G) -- (T) -- (N);
+\end{tikzpicture}
+\caption{With temperature}
+\end{subfigure}
+\caption{Common cause: the Ice cream--Drownings edge disappears once
+temperature is taken into account.}
+\label{fig:icecream}
+\end{figure}
+
+\begin{example}[Common effect: marginal independence, conditional dependence]
+Two independent coins $P_1$ and $P_2$ are tossed, and a bell $C$ rings if both
+coins land on the same side. Without any other information, $P_1$ tells us
+nothing about $P_2$: $P_1 \indep P_2$. But if the bell has rung and $P_1$ landed
+on heads, then $P_2$ must have landed on heads too:
+\[
+  P_1 \indep P_2 \qquad \text{but} \qquad P_1 \not\!\indep P_2 \mid C .
+\]
+Conditioning on a common effect creates dependence between its causes. The
+conditional independence graph therefore contains a $P_1$--$P_2$ edge
+(Figure~\ref{fig:bell}, right), even though the two coins have no direct link
+in the mechanism that generates the data.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.4\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[vertex] (P1) {$P_1$};
+  \node[vertex, right=1.8cm of P1] (P2) {$P_2$};
+\end{tikzpicture}
+\caption{Without the bell}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.55\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[vertex] (P1) {$P_1$};
+  \node[vertex, right=1.8cm of P1] (P2) {$P_2$};
+  \node[vertex] (C) at ($(P1)!0.5!(P2) + (0,-1.8)$) {$C$};
+  \draw[link] (P1) -- (C) -- (P2);
+  \draw[link] (P1) -- (P2);
+\end{tikzpicture}
+\caption{With the bell}
+\end{subfigure}
+\caption{Common effect: a $P_1$--$P_2$ edge appears once the bell is taken
+into account.}
+\label{fig:bell}
+\end{figure}
+
+\begin{remark}
+An edge in the graph thus means ``dependence once everything else is known'',
+not necessarily ``direct influence''. This must be kept in mind when
+interpreting an estimated graph.
+\end{remark}
+
+\section{Functional graphical models}
+
+We now extend the link between a graph and a probability distribution to the
+case where each node carries a function rather than a number: EEG signals
+recorded at several electrodes, annual temperature curves measured at several
+weather stations, intraday prices of several financial assets, and so on. Such
+models are called \emph{functional graphical models} (Qiao, Guo and James, 2019).
+
+Replacing a number by a function changes seven aspects of the model, summarised
+in Table~\ref{tab:seven-aspects}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X@{}}
+\toprule
+Aspect & Classical case & Functional case \\
+\midrule
+Nature of a node
+  & real random variable $X_j \in \mathbb{R}$
+  & random function $X_j \in L^2(\mathcal{T})$ \\
+Data structure
+  & $n \times p$ array
+  & $n \times p \times L$ array (curves observed at $L$ time points) \\
+Covariance
+  & matrix $\Sigma \in \mathbb{R}^{p \times p}$
+  & covariance operators $\mathcal{K}_{jk} \colon L^2(\mathcal{T}) \to L^2(\mathcal{T})$ \\
+Precision
+  & $\Theta = \Sigma^{-1}$
+  & no bounded inverse: the precision is not directly defined \\
+Conditional independence
+  & $\Theta_{jk} = 0$
+  & zero conditional cross-covariance; in practice, zero block
+    $\Theta_{jk} \in \mathbb{R}^{M \times M}$ \\
+Dimension
+  & $p$
+  & infinite, reduced to $pM$ by functional PCA \\
+Estimation
+  & graphical lasso, penalty $|\Theta_{jk}|$
+  & functional graphical lasso, penalty $\|\Theta_{jk}\|_F$ \\
+\bottomrule
+\end{tabularx}
+\caption{What changes when each node carries a function.}
+\label{tab:seven-aspects}
+\end{table}
+
+Almost all of these differences stem from a single fact: the covariance
+operator of a random curve is compact, and in infinite dimension a compact
+operator has no bounded inverse. The precision therefore cannot be defined as
+the inverse of the covariance, which forces us to project the curves onto a
+finite number of basis functions before estimating the graph.
+
+To make this precise, we first recall the tools from functional analysis that
+we need: the Hilbert space $L^2(\mathcal{T})$, compact operators and their
+spectral decomposition, and the Karhunen--Loève expansion, on which functional
+PCA is based.
+
+\end{document}
