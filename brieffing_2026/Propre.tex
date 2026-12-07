@@ -1,37 +1,205 @@
-\documentclass{article}
+%==============================================================================
+% CLASSE DE DOCUMENT
+%==============================================================================
+\documentclass[11pt,a4paper]{article}
+
+%==============================================================================
+% 1. ENCODAGE, LANGUE ET TYPOGRAPHIE
+%==============================================================================
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
-\usepackage{amsmath, amssymb}
-\usepackage{graphicx}
-\usepackage[margin=2cm]{geometry}
+\usepackage{helvet}          % Helvetica (ajouter \renewcommand{\familydefault}{\sfdefault} pour l'utiliser par défaut)
 \usepackage{microtype}
-\usepackage{float}
 
+%==============================================================================
+% 2. MATHÉMATIQUES
+%==============================================================================
+\usepackage{amsmath,amssymb,bm}
+
+%==============================================================================
+% 3. MISE EN PAGE
+%==============================================================================
+\usepackage{geometry}
+\geometry{
+  nomarginpar, verbose, a4paper,
+  tmargin=2cm, bmargin=2cm, lmargin=2cm, rmargin=2cm,
+  headheight=1cm, headsep=0.8cm, footskip=1.2cm
+}
+\setlength\parindent{0ex}
+
+%==============================================================================
+% 4. COULEURS ET GRAPHIQUES
+%==============================================================================
+\usepackage{xcolor}          % remplace aussi le paquet « color »
+\usepackage{graphicx}
+\usepackage{tikz}
+
+% Pastille numérotée : \state{1}
+\DeclareRobustCommand*\state[1]{%
+  \tikz[baseline=(char.base)]{%
+    \node[shape=circle,draw,inner sep=1.2pt] (char) {\tiny{#1}};}}
+
+%==============================================================================
+% 5. FIGURES, TABLEAUX ET FLOTTANTS
+%==============================================================================
+\usepackage{floatrow}        % doit être chargé AVANT float
+\usepackage{float}
+\usepackage{wrapfig}
+\usepackage{subfigure}       % obsolète et en conflit avec « caption » : envisager « subcaption »
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{caption}
+
+\floatsetup[table]{capposition=top}
+\captionsetup[figure]{labelfont={bf}, name={Fig.},   labelsep=period, font={footnotesize,bf}}
+\captionsetup[table]{ labelfont={bf}, name={Table},  labelsep=period, font={footnotesize,bf}}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{0pt}
+\setlength{\textfloatsep}{3pt}
+%\setlength{\intextsep}{100pt}
+
+%==============================================================================
+% 6. BIBLIOGRAPHIE
+%==============================================================================
+\usepackage[square,numbers,sort&compress]{natbib}
+%\usepackage{cite}
+
+\renewcommand{\refname}{\large\textbf{Références}}
+\renewcommand{\bibfont}{\small}
+
+% Interligne resserré dans la bibliographie
+\let\oldbibliography\thebibliography
+\renewcommand{\thebibliography}[1]{%
+  \oldbibliography{#1}%
+  \setlength{\itemsep}{0.2\itemsep}%
+  \setlength{\baselineskip}{\baselineskip}%
+  \setlength{\lineskiplimit}{-\maxdimen}%
+}
+
+%==============================================================================
+% 7. TITRES DE SECTIONS
+%==============================================================================
+\usepackage{titlesec}
+\definecolor{seccol}{rgb}{0.05, 0.15, 0.7}   % couleur des titres
+
+\titlespacing*{\section}{0pt}{1ex}{0.5ex}
+\titlespacing*{\subsection}{0pt}{1ex}{0.5ex}
+\titlespacing*{\subsubsection}{0pt}{0.3ex}{0.3ex}
+
+\titleformat{\section}
+  {\color{seccol}\normalfont\normalsize\bfseries}
+  {\color{seccol}\arabic{section}}{1ex}{}
+\titleformat{\subsection}
+  {\color{seccol}\normalfont\normalsize\itshape}
+  {\color{seccol}\arabic{section}.\arabic{subsection}}{1ex}{}
+%\titleformat{\subsubsection}
+%  {\color{seccol}\normalfont\normalsize\bfseries}
+%  {\color{seccol}\arabic{section}.\arabic{subsection}-\Alph{subsubsection}}{1ex}{}
+
+%==============================================================================
+% 8. EN-TÊTES ET PIEDS DE PAGE
+%==============================================================================
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+%\renewcommand{\headrulewidth}{0.6pt}
+
+% Pages courantes
+\fancyhf{}
+\fancyhead[LO]{\small\textbf{Nom du premier auteur (ex. : Nom, P.)}}
+\fancyhead[RO]{\small\textbf{Titre court}}
+\fancyfoot[RO]{\small\textbf{\thepage}}
+
+% Première page
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyhead[L]{\small\textbf{End-of-Studies Project 2026}}
+  \fancyhead[R]{\small\textbf{Biostatistics Specialization}}
+  \fancyfoot[R]{\small\textbf{\thepage}}
+}
+
+%==============================================================================
+% 9. TITRE ET AUTEURS
+%==============================================================================
+\usepackage{authblk}
+
+\title{Briefing note}
+\author[1]{Caroline Jaggi}
+\author[1]{Kao Bodjona}
+\author[1]{Juliette Legendre}
+\affil[1]{Third year Student, Ensai}
+\date{}                      % déplacé ici depuis \@maketitle
+
+% Mise en forme personnalisée de \maketitle
+\makeatletter
+\def\@maketitle{%
+  \newpage
+  \null
+  \begin{center}%
+    \vskip -2em%
+    \let\footnote\thanks
+    {\LARGE\bf \@title \par}%
+    \vskip 1.5em%
+    {\large
+      \lineskip .5em%
+      \begin{tabular}[t]{c}%
+        \@author
+      \end{tabular}\par}%
+    \vskip 1em%
+  \end{center}%
+  \par
+  \vskip 1em
+}
+\makeatother
+
+%==============================================================================
+% 10. LIENS, URL ET DIVERS
+%    (hyperref se charge en dernier, ou presque)
+%==============================================================================
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+%\usepackage{lipsum}         % texte factice, utile seulement pour les tests
+
+%==============================================================================
 \begin{document}
 
-\section{Introduction}
-\subsection{Introduction aux modèles graphiques}
+\maketitle
 
-Ne pas oublier la bibliographie dans le briefing !!!
+\color{red}
+Bien structurer votre texte en paragraphes. Un paragraphe = une idée.
+Revoir les titres. Le public visé n'est pas un statisticien (si j'ai bien compris).
+\color{black}
+\section{Introduction aux modèles graphiques}
+%\section{Introductio}
+%\subsection{Introduction aux modèles graphiques}
 
-
+TEST
+% § Notion de fausse corrélation
 Dans de nombreux domaines scientifiques, comprendre comment des dizaines ou des centaines de variables interagissent simultanément est un défi majeur. Pour répondre à ce besoin, les \textbf{modèles graphiques} (\textit{graphical models}) se sont imposés comme des outils incontournables.
 
 Leur principal intérêt réside dans leur capacité à offrir une représentation visuelle et intuitive de structures de dépendance complexes, même en très grande dimension. Un autre avantage des graphes est d'éliminer les fausses corrélations. En effet, prenons un exemple classique : en été, on observe une forte corrélation entre les ventes de glaces et le nombre de coups de soleil. Pourtant, manger une glace ne provoque pas de brûlure ; ces deux variables sont simplement influencées par un troisième facteur commun, l'ensoleillement. Dans un modèle graphique, une fois la variable \textit{soleil} prise en compte, les variables \textit{glaces} et \textit{coups de soleil} deviennent conditionnellement indépendantes (c'est-à-dire en tenant compte du soleil).
 
-\begin{figure}[htbp]
+%\begin{figure}[htbp]
+\begin{wrapfigure}{r}{0.6\textwidth}
+\centering
     \centering
-    \includegraphics[width=0.75\linewidth]{figures/Exemple.jpeg}
-    \caption{Illustration de l'indépendance conditionnelle}
+    \includegraphics[width=\linewidth]{figures/Exemple.jpeg}
+    \caption{Illustration de l'indépendance conditionnelle \textcolor{red}{à détailler, refaire le graphique en anglais avec une police un peu plus grande.}}
     \label{fig:exemple_soleil}
-\end{figure}
+\end{wrapfigure}
+%\end{figure}
 
+% § Représentation graphique
 Dans notre exemple, le soleil, les ventes de glaces et les coups de soleil sont appelés \textbf{nœuds}, et les flèches symbolisant l'effet direct d'une variable sur une autre sont appelées \textbf{arêtes}. Une fois le nœud \textit{soleil} pris en compte, les nœuds \textit{glaces} et \textit{coups de soleil} deviennent conditionnellement indépendants : aucune arête n'est tracée entre eux (voir Figure~\ref{fig:exemple_soleil}).
 
 Pour plus de précision sur le sens de l'effet, on distingue les \textbf{graphes orientés}, où des flèches indiquent la direction de l'influence (de la cause vers l'effet), et les \textbf{graphes non orientés}, où de simples traits traduisent une dépendance symétrique sans notion de direction. Dans notre exemple, il s'agit d'un graphe orienté car les flèches sont dirigées du soleil vers les ventes de glaces et les coups de soleil.
 
-
+% on est sur un nouveau paragraphe
+\subsection{Les modèles graphiques gaussiens}
+\color{red}
+Dire qu'en pratique, on veut étudier les liens entre $p$ variables $X = (X_1, \dots, X_p)$, et que pour simplifier on suppose que ces variables prennent des valeurs réelles. Un cadre simple est de supposer que le vecteur $X$ suit une loi Gaussienne (dire pourquoi ? indépendance conditionnelle).
+Dire que l'on observe $n$ individus, et qu'à partir du tableau $n\times p$ on cherche à construire un graphique comme la Figure 1. Heuristique de la procédure (deux phrases) + reference biblio.
+\color{black}
 Formellement, considérons un vecteur $X = (X_1, \dots, X_p)$ composé de $p$ variables aléatoires. Un modèle graphique associe à ce système un graphe $G = (V, E)$, où $V = \{1, \dots, p\}$ désigne l'ensemble des $p$ nœuds (chaque indice $i \in V$ représentant la variable $X_i$) et $E \subseteq V \times V$ correspond à l'ensemble des arêtes reliant ces nœuds.
 
 Dans le cadre non orienté, les arêtes sont des paires non ordonnées $\{i, j\} \in E$ (avec $i \neq j$) : l'absence d'arête entre $i$ et $j$ équivaut à l'indépendance conditionnelle entre $X_i$ et $X_j$ sachant l'ensemble des autres variables $X_{-ij} = \allowbreak \{X_k : k \neq i, j\}$, notée :
@@ -40,9 +208,11 @@ X_i \perp\!\!\!\perp X_j \mid X_{-ij}.
 \]
 À l'inverse, dans un graphe orienté (généralement un graphe orienté acyclique, ou DAG), les arêtes sont des couples ordonnés $(i, j) \in E$ (notés $i \to j$) modélisant une influence directionnelle du nœud $i$ vers le nœud $j$.
 
-\subsection{Introduction aux modèles graphiques fonctionnels}
-
-La plupart des modèles connus dans le monde des statistiques nécessitent l'utilisation de différentes variables ponctuelles notées $X_i$, pour $i \in \{1, \dots, p\}$. 
+\subsection{Les modèles graphiques fonctionnels}
+\color{red}
+La première phrase : pourquoi des modèles graphiques fonctionnel + exemple concret (avec une figure). Ajout de la référenc biblio. Comment expliquer la notion de fonction au prof d'anglais ? (pour remplacer la définition mathématique). Par exemple, afficher un échantillon de fonctions, et superposer la fonction moyenne. Comment visualiser la fonction auto-covariance ? Quelle est la difficulté si les $X_i$ sont des fonctions maintenant ? Que propose les auteurs ? Je pense que vous rentrez trop dans les formules mathématique, et que l'exercice demande plus de vulgarisation (à confirmer).
+\color{black}
+%La plupart des modèles connus dans le monde des statistiques nécessitent l'utilisation de différentes variables ponctuelles notées $X_i$, pour $i \in \{1, \dots, p\}$. 
 
 Cependant, avec l'évolution des outils de mesure, les observations prennent de plus en plus fréquemment la forme de courbes continues au cours du temps, notées $X_i(t)$ sur un domaine temporel $\mathcal{T} = [0, 1]$. C'est notamment le cas dans le domaine médical pour l'analyse de la connectivité cérébrale. Grâce à des techniques comme l'électroencéphalographie (EEG) ou l'imagerie par résonance magnétique fonctionnelle (IRMf), chaque nœud $i \in V$ correspond à une région du cerveau (ou à une électrode) dont l'activité est enregistrée en continu.
 
@@ -85,10 +255,13 @@ Ce noyau estimé permet enfin de définir l'\textbf{opérateur de covariance cro
 (\hat{\Gamma}_{X_j X_k} f)(t) = \int_0^1 \hat{C}_{jk}(t, s) f(s) \, ds.
 \]
 
-\item visuellement : identifier les variables qui ont une relation
-\item éliminer les fausses corrélations (vente de glaces et coup de soleil)
-\item voir les variables qui ont le plus de relations 
-\item garder les vraies relations statistiques et pas les liens qui sont faibles 
+\begin{itemize}
+    \item Visuellement : identifier les variables qui ont une relation.
+    \item Éliminer les fausses corrélations (vente de glaces et coups de soleil).
+    \item Voir les variables qui ont le plus de relations.
+    \item Garder les vraies relations statistiques et non les liens faibles.
+    \item Ne pas oublier la bibliographie dans le briefing.
+\end{itemize}
 
 \bibliographystyle{plain}
 \bibliography{library}
