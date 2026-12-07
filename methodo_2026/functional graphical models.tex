@@ -1,0 +1,69 @@
+\section{Functional Graphical Models}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/tableau.wire.png}
+    \caption{Tableau : INDIQUER LA SOURCE}
+    \label{fig:exemple_soleil}
+\end{figure}
+
+\subsection{WORK IN PROGRESS}
+
+\paragraph{Random function.}
+Each node of the graph is a random function $X_i(t)$, $i=1,\dots,p$. Concretely, a random function is a random variable whose realizations are curves: for each subject $i$, we observe one curve per node $j$. A random function is formalized as a random element of the separable Hilbert space $\mathcal{H}=L^2(\mathcal{T})$ with square-integrable norm:
+\[
+\mathbb{E}\,\|X_i\|^2_{L^2(\mathcal{T})}<\infty .
+\]
+
+\paragraph{The domain $\mathcal{T}$.}
+Each random function $X_i(t)$ is indexed by a point $t$ of a domain $\mathcal{T}$. The domain $\mathcal{T}$ is a closed subset of the real line, taken \emph{compact} (a closed bounded interval), and $t$ is interpreted as time. In the EEG example, it is a one-second interval. To simplify the notation, we assume that all $p$ functions live on the same domain: $\mathcal{T}_i=\mathcal{T}$ for every $i$. We remind that a Hilbert space $\mathcal{H}$ is a vector space equipped with an inner product $\langle\cdot,\cdot\rangle$ and complete for the norm it induces, $\|f\|=\langle f,f\rangle^{1/2}$ (every Cauchy sequence converges). It generalizes Euclidean space $\mathbb{R}^d$: the inner product plays the role of the dot product, but the dimension may be infinite. It is \emph{separable} if it has a countable orthonormal basis $\{\phi_k\}_{k\ge1}$, so that every $f\in\mathcal{H}$ can be written
+\[
+f=\sum_{k=1}^{\infty}\langle f,\phi_k\rangle\,\phi_k,\qquad
+\|f\|^2=\sum_{k=1}^{\infty}\langle f,\phi_k\rangle^2 .
+\]
+The space used here is $L^2(\mathcal{T})$, the space of square-integrable functions on $\mathcal{T}$, with
+\[
+\langle f,g\rangle=\int_{\mathcal{T}}f(t)\,g(t)\,dt,\qquad \|f\|^2=\langle f,f\rangle .
+\]
+
+\paragraph{The covariance operator $\mathcal{C}$.}
+In finite dimension, the covariance is a matrix $\Sigma$. For functions, the right object is an operator. We define the cross-covariance operator $\Gamma_{X_iX_j}:\mathcal{H}_j\to\mathcal{H}_i$ by
+\[
+\big\langle f_i,\Gamma_{X_iX_j}f_j\big\rangle_{\mathcal{H}_i}
+=\mathbb{E}\Big(\langle f_i,X_i-\mu_i\rangle\,\langle f_j,X_j-\mu_j\rangle\Big),
+\]
+and, if it admits a kernel $C_{ij}(t,s)$,
+\[
+\big(\Gamma_{X_iX_j}f\big)(t)=\int_{\mathcal{T}_j}C_{ij}(t,s)\,f(s)\,ds .
+\]
+For a single node, the kernel is $K_{jj}(s,t)=\operatorname{Cov}(g_j(s),g_j(t))$ and the corresponding operator acts by $f\mapsto\int K_{jj}(s,t)f(t)\,dt$. We write $\mathcal{C}$ for the covariance operator, i.e.\ $\Gamma_{X_jX_j}$ for one node, or the block operator $(\Gamma_{X_iX_j})_{i,j}$ for all $p$ functions together. It is the functional analogue of $\Sigma$.
+
+\paragraph{Properties of $\mathcal{C}$.}
+\begin{itemize}
+  \item \textbf{Self-adjoint.} The right-hand side of the definition is symmetric in $(f,g)$, so $\langle f,\mathcal{C}g\rangle=\langle \mathcal{C}f,g\rangle$. This corresponds to the symmetry of the kernel, $K_{jj}(s,t)=K_{jj}(t,s)$, just as $\Sigma=\Sigma^T$ for a matrix. For the block operator, $\Gamma_{X_jX_i}=\Gamma_{X_iX_j}^*$.
+  \item \textbf{Positive.} $\langle f,\mathcal{C}f\rangle=\operatorname{Var}(\langle f,X\rangle)\ge0$ for every $f$.
+  \item \textbf{Finite trace, hence compact.} If $\mathbb{E}\|X\|^2<\infty$, the trace of $\mathcal{C}$ equals $\mathbb{E}\|X-\mu\|^2<\infty$.
+\end{itemize}
+By the spectral theorem , $\mathcal{C}$ has eigenpairs $(\lambda_{jk},\phi_{jk})$ with $\lambda_{j1}\ge\lambda_{j2}\ge\dots\ge0$ and orthonormal $\phi_{jk}$. Each function then decomposes as
+\[
+g_{ij}(t)=\sum_{k=1}^{\infty}a_{ijk}\,\phi_{jk}(t),\qquad a_{ijk}\sim N(0,\lambda_{jk})\ \text{independent}
+\]
+In this basis, $\mathcal{C}$ is thus an ``infinite diagonal matrix'': $\mathcal{C}f=\sum_k\lambda_{jk}\,c_k\,\phi_{jk}$ if $f=\sum_k c_k\phi_{jk}$.
+
+\paragraph{Precision representation}
+In the classical case, there is a precision matrix $\Omega$ defined as the inversion of the variance-covariance matrix  $\Sigma$ which writes: $\Omega=\Sigma^{-1}$. This inversion is possible when $\Sigma$ is positive definite as $\Sigma$ has a smallest eigenvalue $\lambda_{\min}>0$.
+In the functional case, precision representation is more complex. 
+Covariance operators are in general not invertible, hence there is no direct analogue of the precision matrix.
+
+\paragraph{Consequence: the truncated precision.}
+One goes back to finite dimension by keeping the first $M$ scores: $a^M_i\in\mathbb{R}^{Mp}$ is Gaussian with covariance $\Sigma^{*M}$, and
+\[
+\Sigma^{*M}=\big(\Theta^{*M}\big)^{-1},
+\]
+which is well defined for finite $M$. The zero blocks of $\Theta^{*M}$ characterize conditional independence (Lemma 1, p.~9):
+\[
+E=\{(j,l):\|\Theta^{*M}_{jl}\|_F\neq0,\ j\neq l\}.
+\]
+
+
+
