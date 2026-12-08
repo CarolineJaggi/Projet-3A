@@ -1,0 +1,260 @@
+% ===================================================================
+% Section 3: Functional graphical models (target: 2 to 2.5 pages)
+% ===================================================================
+
+\section{Functional graphical models}\label{sec:graphicalmodels}
+
+We now extend the link between a graph and a probability distribution to the
+case where each node carries a function rather than a number. In our example, a function represents EEG signals recorded at several electrodes. Such
+models are called \emph{functional graphical models} \citep{qiao2019}. \\
+
+
+Replacing a number by a function changes seven aspects of the model, summarised in Table~\ref{tab:seven-aspects}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X@{}}
+\toprule
+Aspect & Classical case & Functional case \\
+\midrule
+Nature of a node
+  & real random variable $X_j \in \mathbb{R}$
+  & random function $X_j \in L^2(\mathcal{T})$ \\
+Data structure
+  & $n \times p$ array
+  & $n \times p \times L$ array (curves observed at $L$ time points) \\
+Covariance
+  & matrix $\Sigma \in \mathbb{R}^{p \times p}$
+  & covariance operators $\mathcal{K}_{jk} \colon L^2(\mathcal{T}) \to L^2(\mathcal{T})$ \\
+Precision
+  & $\Theta = \Sigma^{-1}$
+  & no bounded inverse: the precision is not directly defined \\
+Conditional independence
+  & $\Theta_{jk} = 0$
+  & zero conditional cross-covariance; in practice, zero block
+    $\Theta_{jk} \in \mathbb{R}^{M \times M}$ \\
+Dimension
+  & $p$
+  & infinite, reduced to $pM$ by functional PCA \\
+Estimation
+  & graphical lasso, penalty $|\Theta_{jk}|$
+  & functional graphical lasso, penalty $\|\Theta_{jk}\|_F$ \\
+\bottomrule
+\end{tabularx}
+\caption{What changes when each node carries a function.}
+\label{tab:seven-aspects}
+\end{table}
+
+Almost all of these differences come from a single fact: the covariance
+operator of a random curve is compact, and in infinite dimension a compact
+operator has no bounded inverse. The precision therefore cannot be defined as the inverse of the covariance, which forces us to project the curves onto a finite number of basis functions before estimating the graph. \\
+
+
+To make this precise, we first recall the tools from functional analysis that
+we need: random functions, the Hilbert space $L^2(\mathcal{T})$, compact operators and their spectral decomposition, and the Karhunen--Loève expansion, on which functional PCA is based.
+
+
+\paragraph{Random function.}
+Each node of the graph is a random function $X_i(t)$, $i=1,\dots,p$. Concretely, a random function is a random variable whose realizations are curves: for each subject $i$, we observe one curve per node $j$. A random function is formalized as a random element of the separable Hilbert space $\mathcal{H}=L^2(\mathcal{T})$ with square-integrable norm:
+\[
+\mathbb{E}\,\|X_i\|^2_{L^2(\mathcal{T})}<\infty .
+\]
+
+\paragraph{The domain $\mathcal{T}$.}
+Each random function $X_i(t)$ is indexed by a point $t$ of a domain $\mathcal{T}$. The domain $\mathcal{T}$ is a closed subset of the real line, taken \emph{compact} (a closed bounded interval), and $t$ is interpreted as time. In the EEG example, it is a one-second interval. To simplify the notation, we assume that all $p$ functions live on the same domain: $\mathcal{T}_i=\mathcal{T}$ for every $i$. 
+
+\paragraph{The Hilbert space {$L^2(\mathcal{T})$}} We remind that a Hilbert space $\mathcal{H}$ is a vector space equipped with an inner product $\langle\cdot,\cdot\rangle$ and complete for the norm it induces, $\|f\|=\langle f,f\rangle^{1/2}$ (every Cauchy sequence converges). It generalizes Euclidean space $\mathbb{R}^d$: the inner product plays the role of the dot product, but the dimension may be infinite. It is \emph{separable} if it has a countable orthonormal basis $\{\phi_k\}_{k\ge1}$, so that every $f\in\mathcal{H}$ can be written
+\[
+f=\sum_{k=1}^{\infty}\langle f,\phi_k\rangle\,\phi_k,\qquad
+\|f\|^2=\sum_{k=1}^{\infty}\langle f,\phi_k\rangle^2 .
+\]
+The space used here is $L^2(\mathcal{T})$, the space of square-integrable functions on $\mathcal{T}$, with
+\[
+\langle f,g\rangle=\int_{\mathcal{T}}f(t)\,g(t)\,dt,\qquad \|f\|^2=\langle f,f\rangle .
+\]
+
+\paragraph{The covariance operator $\mathcal{C}$.}
+In finite dimension, the covariance is a matrix $\Sigma$. For functions, the right object is an operator. We define the cross-covariance operator $\Gamma_{X_iX_j}:\mathcal{H}_j\to\mathcal{H}_i$ by
+\[
+\big\langle f_i,\Gamma_{X_iX_j}f_j\big\rangle_{\mathcal{H}_i}
+=\mathbb{E}\Big(\langle f_i,X_i-\mu_i\rangle\,\langle f_j,X_j-\mu_j\rangle\Big),
+\]
+and, if it admits a kernel $C_{ij}(t,s)$,
+\[
+\big(\Gamma_{X_iX_j}f\big)(t)=\int_{\mathcal{T}_j}C_{ij}(t,s)\,f(s)\,ds .
+\]
+For a single node, the kernel is $K_{jj}(s,t)=\operatorname{Cov}(g_j(s),g_j(t))$ and the corresponding operator acts by $f\mapsto\int K_{jj}(s,t)f(t)\,dt$. We write $\mathcal{C}$ for the covariance operator, i.e.\ $\Gamma_{X_jX_j}$ for one node, or the block operator $(\Gamma_{X_iX_j})_{i,j}$ for all $p$ functions together. It is the functional analogue of $\Sigma$. \\
+
+
+Its properties are:
+
+\begin{itemize}
+  \item \textbf{Self-adjoint.} The right-hand side of the definition is symmetric in $(f,g)$, so $\langle f,\mathcal{C}g\rangle=\langle \mathcal{C}f,g\rangle$. This corresponds to the symmetry of the kernel, $K_{jj}(s,t)=K_{jj}(t,s)$, just as $\Sigma=\Sigma^T$ for a matrix. For the block operator, $\Gamma_{X_jX_i}=\Gamma_{X_iX_j}^*$.
+  \item \textbf{Positive.} $\langle f,\mathcal{C}f\rangle=\operatorname{Var}(\langle f,X\rangle)\ge0$ for every $f$.
+  \item \textbf{Finite trace, hence compact.} If $\mathbb{E}\|X\|^2<\infty$, the trace of $\mathcal{C}$ equals $\mathbb{E}\|X-\mu\|^2<\infty$.
+\end{itemize}
+By the spectral theorem , $\mathcal{C}$ has eigenpairs $(\lambda_{jk},\phi_{jk})$ with $\lambda_{j1}\ge\lambda_{j2}\ge\dots\ge0$ and orthonormal $\phi_{jk}$. Each function then decomposes as
+\[
+g_{ij}(t)=\sum_{k=1}^{\infty}a_{ijk}\,\phi_{jk}(t),\qquad a_{ijk}\sim N(0,\lambda_{jk})\ \text{independent}
+\]
+In this basis, $\mathcal{C}$ is thus an ``infinite diagonal matrix'': $\mathcal{C}f=\sum_k\lambda_{jk}\,c_k\,\phi_{jk}$ if $f=\sum_k c_k\phi_{jk}$.
+
+\paragraph{Precision representation}
+In the classical case, there is a precision matrix $\Omega$ defined as the inversion of the variance-covariance matrix  $\Sigma$ which writes: $\Omega=\Sigma^{-1}$. This inversion is possible when $\Sigma$ is positive definite as $\Sigma$ has a smallest eigenvalue $\lambda_{\min}>0$.
+In the functional case, precision representation is more complex. 
+Covariance operators are in general not invertible, hence there is no direct analogue of the precision matrix. (???)
+
+
+\paragraph{Conditional independence}
+In the classical case, conditional independance is formalized by zero entries in the precision matrix. 
+
+In other words, nodes j and k are not linked by a node if the conditional cross-variance function equals 0 when evaluated in (j,k). \\
+
+
+
+\paragraph{Go back to finite dimension}
+We can go back to finite dimension by keeping the first $M$ scores: $a^M_i\in\mathbb{R}^{Mp}$ is Gaussian with covariance $\Sigma^{*M}$, and
+\[
+\Sigma^{*M}=\big(\Theta^{*M}\big)^{-1},
+\]
+which is well defined for finite $M$. The zero blocks of $\Theta^{*M}$ characterize conditional independence (Lemma 1, p.~9):
+\[
+E=\{(j,l):\|\Theta^{*M}_{jl}\|_F\neq0,\ j\neq l\}.
+\]
+
+\subsubsection{JSP QUEL TITRE}
+Formally, let $(\Omega, \mathcal{F}, \mathbb{P})$ be a probability space. Consider $p$ random functions $X = (X_1, \dots, X_p)$, where each functional variable is a measurable mapping defined on $\Omega$ and taking values in the separable Hilbert space $\mathcal{H} = L^2([0, 1])$:
+\[
+X_i : \Omega \longrightarrow L^2([0, 1]), \qquad \forall i \in \{1, \dots, p\},
+\]
+and satisfying the square-integrability condition $\mathbb{E}\|X_i\|_{L^2([0, 1])}^2 = \mathbb{E}\left[\int_0^1 |X_i(t)|^2 \, dt\right] < \infty$. Thus, each realization $\omega \in \Omega$ associates node $i$ with a complete curve $t \mapsto X_i(\omega)(t)$ defined over the time interval $[0, 1]$.
+
+We associate this process with an undirected graph $G = (V, E)$, where $V = \{1, \dots, p\}$ represents the $p$ random functions.
+
+\subsubsection{Theoretical Estimations and Empirical Estimators}
+In practice, we observe a sample of $n$ independent and identically distributed realizations of the $p$ curves over the interval $[0, 1]$. Let $X_{ij}(t)$ denote the curve observed for subject $i \in \{1, \dots, n\}$ and node $j \in \{1, \dots, p\}$.
+
+For each node $j \in \{1, \dots, p\}$, the \textbf{theoretical mean function} is defined by the pointwise expectation:
+\[
+\mu_j(t) = \mathbb{E}[X_j(t)], \qquad \forall t \in [0, 1].
+\]
+Its \textbf{natural estimator} (empirical functional mean) is given by:
+\[
+\hat{\mu}_j(t) = \frac{1}{n} \sum_{i=1}^n X_{ij}(t), \qquad \forall t \in [0, 1].
+\]
+This estimator allows us to define the centered observations $g_{ij}(t) = X_{ij}(t) - \hat{\mu}_j(t)$ (the empirical counterpart of $X_{ij}(t) - \mu_j(t)$), which serve as the basis for estimating dependency structures \cite{zhao2026comprehensive}.
+
+For any pair of nodes $(j, k) \in \{1, \dots, p\}^2$, the \textbf{theoretical cross-covariance function} between $X_j$ and $X_k$ is defined by:
+\[
+C_{jk}(t, s) = \operatorname{Cov}\bigl(X_j(t), X_k(s)\bigr) = \mathbb{E}\Bigl[\bigl(X_j(t) - \mu_j(t)\bigr)\bigl(X_k(s) - \mu_k(s)\bigr)\Bigr], \qquad \forall (t, s) \in [0, 1]^2.
+\]
+In particular, when $j = k$, $C_{jj}(t, s)$ denotes the autocovariance function of the process $X_j$.
+
+From the $n$ centered curves $g_{ij}(t)$, the \textbf{empirical estimator} of the cross-covariance function is given by:
+\[
+\hat{C}_{jk}(t, s) = \frac{1}{n} \sum_{i=1}^n g_{ij}(t)\,g_{ik}(s) = \frac{1}{n} \sum_{i=1}^n \bigl(X_{ij}(t) - \hat{\mu}_j(t)\bigr)\bigl(X_{ik}(s) - \hat{\mu}_k(s)\bigr), \qquad \forall (t, s) \in [0, 1]^2.
+\]
+Finally, this estimated kernel defines the \textbf{empirical cross-covariance operator} $\hat{\Gamma}_{X_j X_k} : L^2([0, 1]) \to L^2([0, 1])$, which maps any function $f \in L^2([0, 1])$ to:
+\[
+(\hat{\Gamma}_{X_j X_k} f)(t) = \int_0^1 \hat{C}_{jk}(t, s) f(s) \, ds.
+\]
+
+\subsection{Karhunen--Lo\`eve expansion}\label{sec:kl}
+
+\subsection{Functional principal component analysis}\label{sec:fpca}
+
+Functional principal component analysis (FPCA) summarises a curve by a few
+numbers, its scores, obtained by projecting it onto the directions along which
+the curves vary most. It is the step that turns the functional problem into a
+matrix problem. In this subsection we fix one node and drop its index: $X$ is a
+centred random element of $L^2(\cT)$ with $\E\norm{X}^2 < \infty$, covariance
+operator $\cK$ and eigenpairs $(\lambda_m, \phi_m)_{m \ge 1}$, with
+$\lambda_1 \ge \lambda_2 \ge \dots \ge 0$ (Section~\ref{sec:covop}).
+
+For a random vector $Y \in \R^d$, principal component analysis looks for the
+unit direction $v$ that maximises $\Var(v^\top Y)$, then for the best direction
+orthogonal to the first one, and so on. FPCA does the same with the inner
+product of $L^2(\cT)$ in place of $v^\top y$, the covariance operator in place
+of the covariance matrix, and eigenfunctions in place of eigenvectors. The only
+difference is that there are infinitely many eigenvalues, with a finite sum.
+
+% \begin{proposition}[Variational characterisation]\label{prop:variational}
+% For every $m \ge 1$,
+% \[
+%   \lambda_m = \max \big\{ \Var(\inner{X, \phi}) \;:\; \norm{\phi} = 1,\
+%      \inner{\phi, \phi_k} = 0 \text{ for } k < m \big\},
+% \]
+% and the maximum is attained at $\phi = \phi_m$.
+% \end{proposition}
+
+% \begin{proof}
+% By the spectral decomposition of $\cK$,
+% $\Var(\inner{X, \phi}) = \inner{\cK \phi, \phi}
+% = \sum_{k \ge 1} \lambda_k \inner{\phi, \phi_k}^2$. Under the constraint, the
+% terms with $k < m$ vanish. Since $\lambda_k \le \lambda_m$ for $k \ge m$,
+% Bessel's inequality gives $\Var(\inner{X, \phi}) \le \lambda_m \norm{\phi}^2
+% = \lambda_m$, with equality at $\phi = \phi_m$.
+% \end{proof}
+
+The eigenfunction $\phi_m$ is the $m$-th \emph{functional principal component},
+or mode of variation, of $X$. The score $\xi_m = \inner{X, \phi_m}$ is the
+coordinate of the curve on this mode, and
+$\lambda_m / \sum_{k} \lambda_k$ is the fraction of variance it explains. The
+same basis is also the best one for dimension reduction.
+
+\begin{proposition}[Optimality of the eigenbasis]\label{prop:optimal}
+For every orthonormal family $(e_1, \dots, e_M)$ of $L^2(\cT)$,
+\[
+  \E\,\norm[\Big]{ X - \sum_{m=1}^{M} \inner{X, e_m}\, e_m }^2
+  \ \ge\ \sum_{m > M} \lambda_m ,
+\]
+with equality for $e_m = \phi_m$.
+\end{proposition}
+
+% \begin{proof}
+% By Pythagoras' theorem, the left-hand side equals
+% $\sum_{k \ge 1} \lambda_k - \sum_{m \le M} \inner{\cK e_m, e_m}$, and
+% $\sum_{m \le M} \inner{\cK e_m, e_m} = \sum_{k \ge 1} \lambda_k w_k$ with
+% $w_k = \sum_{m \le M} \inner{e_m, \phi_k}^2$. Bessel's inequality gives
+% $0 \le w_k \le 1$ and $\sum_k w_k \le M$. Since the $\lambda_k$ are
+% non-increasing,
+% \[
+%   \sum_{k \ge 1} \lambda_k w_k - \sum_{k \le M} \lambda_k
+%   = \sum_{k \le M} \lambda_k (w_k - 1) + \sum_{k > M} \lambda_k w_k
+%   \le \lambda_M \Big( \sum_{k \ge 1} w_k - M \Big) \le 0 .
+% \]
+% For $e_m = \phi_m$, $w_k = \ind_{\{k \le M\}}$ and equality holds.
+% \end{proof}
+
+The eigenbasis therefore answers three questions at once: in which directions
+the curves vary most (Proposition~\ref{prop:variational}), which
+$M$-dimensional summary loses the least information
+(Proposition~\ref{prop:optimal}), and in which coordinates the curve has
+uncorrelated components (Section~\ref{sec:kl}). Each curve reads as the mean
+curve plus a combination of modes, $X(t) = \mu(t) + \sum_{m} \xi_m \phi_m(t)$,
+and a mode is usually displayed by plotting
+$\mu \pm 2 \sqrt{\lambda_m}\, \phi_m$, the effect of a score of plus or minus two
+standard deviations.
+
+% If the Brownian motion example is moved to Section 3.2, keep only the
+% interpretation below.
+% \begin{example}[Brownian motion]\label{ex:brownian}
+% For Brownian motion on $[0, 1]$, with kernel $K(s, t) = \min(s, t)$,
+% differentiating the eigen-equation twice gives
+% \[
+%   \lambda_m = \frac{1}{(m - \frac12)^2 \pi^2}, \qquad
+%   \phi_m(t) = \sqrt{2}\, \sin\!\big( (m - \tfrac12) \pi t \big) .
+% \]
+% The first three components carry about 81\,\%, 9\,\% and 3\,\% of the total
+% variance $\sum_m \lambda_m = 1/2$. The first mode is positive and increasing: a
+% positive score raises the whole path, more and more as $t$ grows. In general,
+% $\phi_m$ changes sign $m - 1$ times, so higher-order modes describe finer
+% oscillations that carry less and less variance.
+% \end{example}
+
+In practice, the eigenpairs are unknown and must be estimated from discretely
+observed curves. This is the first step of the estimation procedure
+(Section~\ref{sec:scores}).
+

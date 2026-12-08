@@ -1,0 +1,114 @@
+% ===================================================================
+% Section 2: Gaussian graphical models (target: 2.5 to 3 pages)
+% ===================================================================
+
+\section{Gaussian graphical models}\label{sec:ggm}
+
+\subsection{Marginal and conditional independence}\label{sec:indep}
+
+Let $X = (X_1, \dots, X_p)^\top \sim \mathcal{N}_p(0, \Sigma)$ with
+$\Sigma \succ 0$, let $\Theta = \Sigma^{-1}$ be the precision matrix, and let
+$G = (V, E)$ be a graph on $V = \{1, \dots, p\}$. In a graphical model, the
+notion of interest is conditional independence. For a Gaussian vector,
+$\Sigma_{jk} = 0$ expresses the marginal independence of $X_j$ and $X_k$,
+whereas $\Theta_{jk} = 0$ expresses their conditional independence given all
+the other variables, as stated in the following proposition.
+
+
+The graph is therefore defined by the support of $\Theta$, not by that of
+$\Sigma$. Neither notion implies the other, as the next two examples show.
+
+\begin{example}[Common cause: marginal dependence, conditional independence]
+Ice cream sales and the number of drownings are correlated, hence marginally
+dependent. But if temperature is their only common cause, they are
+conditionally independent given temperature:
+\[
+  \text{Ice cream} \indep \text{Drownings} \mid \text{Temperature} .
+\]
+In the two-node graph, Ice cream and Drownings are linked
+(Figure~\ref{fig:icecream}, left). As soon as temperature is added, the edge
+disappears (Figure~\ref{fig:icecream}, right).
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.4\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[vertex] (G) {Ice\\cream};
+  \node[vertex, right=1.8cm of G] (N) {Drown-\\ings};
+  \draw[link] (G) -- (N);
+\end{tikzpicture}
+\caption{Without temperature}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.55\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[vertex] (G) {Ice\\cream};
+  \node[vertex, right=0.8cm of G] (T) {Temper-\\ature};
+  \node[vertex, right=0.8cm of T] (N) {Drown-\\ings};
+  \draw[link] (G) -- (T) -- (N);
+\end{tikzpicture}
+\caption{With temperature}
+\end{subfigure}
+\caption{Common cause: the Ice cream--Drownings edge disappears once
+temperature is taken into account.}
+\label{fig:icecream}
+\end{figure}
+
+\begin{example}[Common effect: marginal independence, conditional dependence]
+Two independent coins $P_1$ and $P_2$ are tossed, and a bell $C$ rings if both
+coins land on the same side. Without any other information, $P_1$ tells us
+nothing about $P_2$: $P_1 \indep P_2$. But if the bell has rung and $P_1$ landed
+on heads, then $P_2$ must have landed on heads too:
+\[
+  P_1 \indep P_2 \qquad \text{but} \qquad P_1 \not\!\indep P_2 \mid C .
+\]
+Conditioning on a common effect creates dependence between its causes. The
+conditional independence graph therefore contains a $P_1$--$P_2$ edge
+(Figure~\ref{fig:bell}, right), even though the two coins have no direct link
+in the mechanism that generates the data.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.4\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[vertex] (P1) {$P_1$};
+  \node[vertex, right=1.8cm of P1] (P2) {$P_2$};
+\end{tikzpicture}
+\caption{Without the bell}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.55\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[vertex] (P1) {$P_1$};
+  \node[vertex, right=1.8cm of P1] (P2) {$P_2$};
+  \node[vertex] (C) at ($(P1)!0.5!(P2) + (0,-1.8)$) {$C$};
+  \draw[link] (P1) -- (C) -- (P2);
+  \draw[link] (P1) -- (P2);
+\end{tikzpicture}
+\caption{With the bell}
+\end{subfigure}
+\caption{Common effect: a $P_1$--$P_2$ edge appears once the bell is taken
+into account.}
+\label{fig:bell}
+\end{figure}
+
+\begin{remark}
+An edge in the graph thus means ``dependence once everything else is known'',
+not necessarily ``direct influence''. This must be kept in mind when
+interpreting an estimated graph.
+\end{remark}
+
+\subsection{Likelihood and why the MLE is not enough}\label{sec:mle}
+
+
+
+\subsection{The graphical lasso}\label{sec:glasso}
+
+
+
