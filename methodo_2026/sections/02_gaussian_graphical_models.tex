@@ -1,6 +1,4 @@
-% ===================================================================
-% Section 2: Gaussian graphical models (target: 2.5 to 3 pages)
-% ===================================================================
+2.5 à 3 pages
 
 \section{Gaussian graphical models}\label{sec:ggm}
 
@@ -32,34 +30,34 @@ If the density $f$ of $X$ is strictly positive, then
 \]
 \end{lemma}
 
-\begin{proof}
-($\Rightarrow$) Write $f(x) = f(x_j \mid x_B)\, f(x_k \mid x_B)\, f(x_B)$.
-($\Leftarrow$) Let $G = \int g \, dx_j$ and $H = \int h \, dx_k$. Then
-$f(x_B) = G H$, so $f(x_j, x_k \mid x_B) = (g/G)(h/H)$ is the product of a
-density in $x_j$ and a density in $x_k$.
-\end{proof}
+% \begin{proof}
+% ($\Rightarrow$) Write $f(x) = f(x_j \mid x_B)\, f(x_k \mid x_B)\, f(x_B)$.
+% ($\Leftarrow$) Let $G = \int g \, dx_j$ and $H = \int h \, dx_k$. Then
+% $f(x_B) = G H$, so $f(x_j, x_k \mid x_B) = (g/G)(h/H)$ is the product of a
+% density in $x_j$ and a density in $x_k$.
+% \end{proof}
 
-\begin{proof}[Proof of Proposition~\ref{prop:classical}]
-We have $f(x) \propto \exp(-\tfrac12 x^\top \Theta x)$ and
-\[
-  \tfrac12 x^\top \Theta x = \Theta_{jk} x_j x_k + q_j(x_j, x_B) + q_k(x_k, x_B),
-\]
-with $q_j = \tfrac12 \Theta_{jj} x_j^2 + x_j \Theta_{jB} x_B
-+ \tfrac12 x_B^\top \Theta_{BB} x_B$ and
-$q_k = \tfrac12 \Theta_{kk} x_k^2 + x_k \Theta_{kB} x_B$.
+% \begin{proof}[Proof of Proposition~\ref{prop:classical}]
+% We have $f(x) \propto \exp(-\tfrac12 x^\top \Theta x)$ and
+% \[
+%   \tfrac12 x^\top \Theta x = \Theta_{jk} x_j x_k + q_j(x_j, x_B) + q_k(x_k, x_B),
+% \]
+% with $q_j = \tfrac12 \Theta_{jj} x_j^2 + x_j \Theta_{jB} x_B
+% + \tfrac12 x_B^\top \Theta_{BB} x_B$ and
+% $q_k = \tfrac12 \Theta_{kk} x_k^2 + x_k \Theta_{kB} x_B$.
 
-($\Leftarrow$) If $\Theta_{jk} = 0$, then $f \propto e^{-q_j} e^{-q_k}$
-factorises, and Lemma~\ref{lem:facto} gives the result.
+% ($\Leftarrow$) If $\Theta_{jk} = 0$, then $f \propto e^{-q_j} e^{-q_k}$
+% factorises, and Lemma~\ref{lem:facto} gives the result.
 
-($\Rightarrow$) By Lemma~\ref{lem:facto}, $\log f = a(x_j, x_B) + b(x_k, x_B)$.
-Any such function satisfies, for fixed $x_B$,
-\[
-  \log f(x_j, x_k) - \log f(x_j, 0) - \log f(0, x_k) + \log f(0, 0) = 0 .
-\]
-For the quadratic form, the terms $q_j$ and $q_k$ cancel in the same way, and
-the combination equals $-\Theta_{jk} x_j x_k$. Hence $\Theta_{jk} x_j x_k = 0$
-for all $x_j, x_k$, so $\Theta_{jk} = 0$.
-\end{proof}
+% ($\Rightarrow$) By Lemma~\ref{lem:facto}, $\log f = a(x_j, x_B) + b(x_k, x_B)$.
+% Any such function satisfies, for fixed $x_B$,
+% \[
+%   \log f(x_j, x_k) - \log f(x_j, 0) - \log f(0, x_k) + \log f(0, 0) = 0 .
+% \]
+% For the quadratic form, the terms $q_j$ and $q_k$ cancel in the same way, and
+% the combination equals $-\Theta_{jk} x_j x_k$. Hence $\Theta_{jk} x_j x_k = 0$
+% for all $x_j, x_k$, so $\Theta_{jk} = 0$.
+% \end{proof}
 
 The graph is therefore defined by the support of $\Theta$, not by that of
 $\Sigma$. Neither notion implies the other, as the next two examples show.
@@ -152,13 +150,5 @@ interpreting an estimated graph.
 
 \subsection{Likelihood and why the MLE is not enough}\label{sec:mle}
 
-\todo{Log-likelihood $\log\det\Theta - \tr(S\Theta)$, maximised at $S^{-1}$.
-This estimator is dense (no graph) and does not exist when $p \gtrsim n$.
-Transition: hence penalisation.}
 
 \subsection{The graphical lasso}\label{sec:glasso}
-
-\todo{Penalised criterion with $\lambda \sum_{j \neq k} |\Theta_{jk}|$
-\citep{friedman2008}. Optimality (KKT) conditions and soft thresholding:
-why entries are exactly zero. Transition: each node will become a curve and
-each entry a block.}
