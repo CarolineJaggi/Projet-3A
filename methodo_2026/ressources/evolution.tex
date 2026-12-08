@@ -90,3 +90,76 @@ Tâches réalisées :
     \item Pour l'anglais : améliorer l'exemple, motivation pour les modèles graphiques fonctionnels, puis l'expliquer avec le moins d'équations possibles dans le briefing. Une fois qu'on a compris le grouplasso, c'est OK pour le briefing.
     \item projet méthodo : mettre au propre tout ce qu'on a exposé en réunion puis on verra comment faire la jointure entre les sections. Rajouter le grouplasso et un para sur la sélection des paramètres. Explorer au moins un exemple concret genre 5.2 EEG data, et essayer avec R ou Python de le faire par nous même. Regarder ensuite ce que les auteurs ont illustré a travers les simulations, dire si c'est intéressant et voir si on a d'autres questions à ce sujet. 
 \end{itemize}
+
+\subsection{Réunion du 7 décembre}
+
+\begin{itemize}
+
+Brieffing : 
+\item vulgariser pour parler à un niveau biologiste 
+\item noter les thèmes des paragraphes en latex (commentaire)
+\item relier les glaces et coup de soleil avec figure, les graphiques doivent être compréhensibles sans le texte (titre de 3 lignes)
+\item Au lieu de faire formellement on fait informellement voir commentaire 
+avantage de Loi normale/vecteur gaussien avec cov=0 => indépendance et matrice de précision 
+\item Vraisemblance + pénalisation lasso 
+\item notion de précision à expliquer 
+\itemfocus sur les graphes non orientés et enlever le paragraphe sur les graphes non orientés 
+\item Remettre les graphiques gaussiens fonctionnels plus haut dans le contenu 
+partir du pb d'EEG et dire c'est quoi le but et la solution est les modèles graphiques gaussiens 
+Méthodo :
+\item noter directement la bibliographie \citet[]{} ou \citep(voir)[page 20]{}
+\item vulgariser pour parler à un niveau biologiste 
+\item pour chaque ind on observe p fonctions (au lieu de p chiffres)
+faire des représentations graphiques pour les autocovariances et fonctions moyennes (ech de fonctions et on met en gras la fonction moyenne, carte de chaleur pour la covariance, la corrélation entre 2 fonctions n'est plus un chiffre mais une fonction a 2 entrées) 
+\item comment on décrit statistiquement des variables fonctionnelles
+\item illustrer fonction propre / réduction de dimension (autocov, cap..)
+une fois qu'on a expliqué la notion de réduction de dimension on dit ce que proposent les auteurs 
+faire un lien EEG à la fin aussi 
+et ccl 
+introduire la notion de réduction de dimension sans la notion d'opérateur (c pareil que pour les variables aléatoires... on va projeter sur une base de fonction qui sera celle qui explique le mieux la fonction d'autocovariance) 
+3 graphiques : 
+- moyenne
+- autocovariance 
+- exemple EEG 
+notion de pénalité 
+3 ref : article d'origine, le review et référence sur les modèles graphiques gaussiens 
+
+Ccl + perspectives 
+
+A FAIRE
+- section 2.4
+- section 3 pour calibrage de paramètres
+- 4 pour plus tard 
+- section 5 simulations 3 ccl dans cette section sur qu'est ce qu'a permis de faire le graphical lasso sur les EEG (alcoolic vs normaux)
+\end{itemize}
+
+\begin{itemize}
+Méthodo : 
+- plan doit raconter une histoire 
+    - introduction 
+        déclarer l'enjeu (mm que brieffing, données fonctionnelles on cherche le lien entre ces variables et pas avoir de fausses corrélations)
+    propositions d'un modele stat pour ce tableau de fonction
+    
+    - qu'est ce qu'une fonction aléatoire
+        - description d'un tableau de fonctions aléatoires 
+
+    - réduction dimension
+    section 3 et 4 fusion 
+    garder les lignes du tableau dont on veut parler 
+    
+    
+A FAIRE EN JANVIER
+- discuter  sur les différentes pistes : 
+    - comparaison methodes frequentistes et bayésien (voir l'article en question et par qui il a été cité) recherche biblio sur les méthodes bayésiennes trouver une procédure à laquelle on va se comparer (avoir accès...) janvier  
+    article : Bayesian regularization for functional graphical models 
+    recherche sur package R et python 
+    
+    - faire les simulations, appliquer 2 procédures et voir quelle est la meilleure 
+
+
+\end{itemize}
+
+prochaine fois : lu EEG, regarder les simulations, comment on sélectionne les hyperparamètres (section 3) 
+
+point début janvier (questions blanches) et retour par email semaine prochaine.
+
