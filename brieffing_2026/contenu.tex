@@ -1,0 +1,58 @@
+\color{red}
+Bien structurer votre texte en paragraphes. Un paragraphe = une idée.
+Revoir les titres. Le public visé est un médecin/biologiste.
+\color{black}
+\section{Introduction aux modèles graphiques}
+%\section{Introduction}
+%\subsection{Introduction aux modèles graphiques}
+
+% § Notion de fausse corrélation
+Dans de nombreux domaines scientifiques, comprendre comment des dizaines ou des centaines de variables interagissent simultanément est un défi majeur. Pour répondre à ce besoin, les \textbf{modèles graphiques} (\textit{graphical models}) se sont imposés comme des outils incontournables.
+
+Leur principal intérêt réside dans leur capacité à offrir une représentation visuelle et intuitive de structures de dépendance complexes, même en très grande dimension. Un autre avantage des graphes est d'éliminer les fausses corrélations. En effet, prenons un exemple classique : en été, on observe une forte corrélation entre les ventes de glaces et le nombre de coups de soleil. Pourtant, manger une glace ne provoque pas de brûlure ; ces deux variables sont simplement influencées par un troisième facteur commun, l'ensoleillement. Dans un modèle graphique, une fois la variable \textit{soleil} prise en compte, les variables \textit{glaces} et \textit{coups de soleil} deviennent conditionnellement indépendantes (c'est-à-dire en tenant compte du soleil).
+
+%\begin{figure}[htbp]
+\begin{wrapfigure}{r}{0.6\textwidth}
+\centering
+    \centering
+    \includegraphics[width=\linewidth]{figures/Exemple.jpeg}
+    \caption{Illustration de l'indépendance conditionnelle \textcolor{red}{à détailler, refaire le graphique en anglais avec une police un peu plus grande.}}
+    \label{fig:exemple_soleil}
+\end{wrapfigure}
+%\end{figure}
+
+% § Représentation graphique
+Dans notre exemple, le soleil, les ventes de glaces et les coups de soleil sont appelés \textbf{nœuds}, et les flèches symbolisant l'effet direct d'une variable sur une autre sont appelées \textbf{arêtes}. Une fois le nœud \textit{soleil} pris en compte, les nœuds \textit{glaces} et \textit{coups de soleil} deviennent conditionnellement indépendants : aucune arête n'est tracée entre eux (voir Figure~\ref{fig:exemple_soleil}).
+
+On distingue les graphes orientés et les graphes non orientés par le fait que les graphes non orientés n'ont aucune notion de direction entre deux variables. Au sein de tout notre travail, nous nous intéresserons aux graphes non orientés. 
+
+% on est sur un nouveau paragraphe
+\subsection{Les modèles graphiques gaussiens}
+\color{red}
+Dire qu'en pratique, on veut étudier les liens entre $p$ variables $X = (X_1, \dots, X_p)$, et que pour simplifier on suppose que ces variables prennent des valeurs réelles. Un cadre simple est de supposer que le vecteur $X$ suit une loi Gaussienne (dire pourquoi ? indépendance conditionnelle).
+Dire que l'on observe $n$ individus, et qu'à partir du tableau $n\times p$ on cherche à construire un graphique comme la Figure 1. Heuristique de la procédure (deux phrases) + reference biblio.
+\color{black}
+Formellement, considérons un vecteur $X = (X_1, \dots, X_p)$ composé de $p$ variables aléatoires. Un modèle graphique associe à ce système un graphe $G = (V, E)$, où $V = \{1, \dots, p\}$ désigne l'ensemble des $p$ nœuds (chaque indice $i \in V$ représentant la variable $X_i$) et $E \subseteq V \times V$ correspond à l'ensemble des arêtes reliant ces nœuds.
+
+Dans le cadre non orienté, les arêtes sont des paires non ordonnées $\{i, j\} \in E$ (avec $i \neq j$) : l'absence d'arête entre $i$ et $j$ équivaut à l'indépendance conditionnelle entre $X_i$ et $X_j$ sachant l'ensemble des autres variables $X_{-ij} = \allowbreak \{X_k : k \neq i, j\}$, notée :
+\[
+X_i \perp\!\!\!\perp X_j \mid X_{-ij}.
+\] 
+
+\subsection{Les modèles graphiques fonctionnels}
+\color{red}
+La première phrase : pourquoi des modèles graphiques fonctionnel + exemple concret (avec une figure, sans équation mathématique). Ajout de la référenc biblio. Comment expliquer la notion de fonction au prof d'anglais ? (pour remplacer la définition mathématique). Par exemple, afficher un échantillon de fonctions, et superposer la fonction moyenne. Comment visualiser la fonction auto-covariance ? Quelle est la difficulté si les $X_i$ sont des fonctions maintenant ? Que propose les auteurs ? Je pense que vous rentrez trop dans les formules mathématique, et que l'exercice demande plus de vulgarisation (à confirmer).
+\color{black}
+%La plupart des modèles connus dans le monde des statistiques nécessitent l'utilisation de différentes variables ponctuelles notées $X_i$, pour $i \in \{1, \dots, p\}$. 
+
+Cependant, avec l'évolution des outils de mesure, les observations prennent de plus en plus fréquemment la forme de courbes continues au cours du temps, notées $X_i(t)$ sur un domaine temporel $\mathcal{T} = [0, 1]$. C'est notamment le cas dans le domaine médical pour l'analyse de la connectivité cérébrale. Grâce à des techniques comme l'électroencéphalographie (EEG) ou l'imagerie par résonance magnétique fonctionnelle (IRMf), chaque nœud $i \in V$ correspond à une région du cerveau (ou à une électrode) dont l'activité est enregistrée en continu.
+
+Plutôt que de découper artificiellement ces signaux en une multitude de points isolés, les \textbf{modèles graphiques fonctionnels} (FGM) étendent le cadre classique en associant directement chaque fonction aléatoire entière à un nœud du graphe. Ils permettent ainsi de révéler les dépendances conditionnelles et les influences directionnelles entre zones cérébrales, par exemple pour comparer les réseaux neuronaux de patients (atteints d'addictions ou de troubles de l'attention) à ceux d'un groupe témoin \cite{zhao2026comprehensive}.
+
+\begin{itemize}
+    \item Visuellement : identifier les variables qui ont une relation.
+    \item Éliminer les fausses corrélations (vente de glaces et coups de soleil).
+    \item Voir les variables qui ont le plus de relations.
+    \item Garder les vraies relations statistiques et non les liens faibles.
+    \item Ne pas oublier la bibliographie dans le briefing.
+\end{itemize}

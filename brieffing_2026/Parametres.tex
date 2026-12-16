@@ -1,87 +1,142 @@
-\documentclass[11pt,letterpaper]{article}
-\usepackage{amsmath,helvet,fancyhdr,bm}
-\usepackage[hidelinks]{hyperref}
-%\usepackage{cite,url,color}
-\usepackage{url,color}
-\usepackage{lipsum}
-\usepackage{graphicx}
+%==============================================================================
+% DOCUMENT CLASS
+%==============================================================================
+\documentclass[11pt,a4paper]{article}
+
+%==============================================================================
+% 1. ENCODING, LANGUAGE, AND TYPOGRAPHY
+%==============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{helvet}          % Helvetica (add \renewcommand{\familydefault}{\sfdefault} to use as default)
+\usepackage{microtype}
+
+%==============================================================================
+% 2. MATHEMATICS
+%==============================================================================
+\usepackage{amsmath,amssymb,bm}
+
+%==============================================================================
+% 3. PAGE LAYOUT
+%==============================================================================
 \usepackage{geometry}
-\usepackage{floatrow}
-\usepackage{multirow}
-\floatsetup[table]{capposition=top}
-\usepackage{wrapfig}
-\usepackage[square,numbers,sort&compress]{natbib}
-\usepackage{subfigure}
-\usepackage{booktabs}
+\geometry{
+  nomarginpar, verbose, a4paper,
+  tmargin=2cm, bmargin=2cm, lmargin=2cm, rmargin=2cm,
+  headheight=1cm, headsep=0.8cm, footskip=1.2cm
+}
+\setlength\parindent{0ex}
 
-
-
+%==============================================================================
+% 4. COLORS AND GRAPHICS
+%==============================================================================
+\usepackage{xcolor}          % also replaces the « color » package
+\usepackage{graphicx}
 \usepackage{tikz}
-\DeclareRobustCommand*\state[1]{\tikz[baseline=(char.base)]{\node[shape=circle,draw,inner sep=1.2pt] (char) {\tiny{#1}};}}
 
+% Numbered badge: \state{1}
+\DeclareRobustCommand*\state[1]{%
+  \tikz[baseline=(char.base)]{%
+    \node[shape=circle,draw,inner sep=1.2pt] (char) {\tiny{#1}};}}
 
+%==============================================================================
+% 5. FIGURES, TABLES, AND FLOATS
+%==============================================================================
+\usepackage{floatrow}        % must be loaded BEFORE float
+\usepackage{float}
+\usepackage{wrapfig}
+\usepackage{subfigure}       % obsolete and conflicts with « caption »: consider « subcaption »
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{caption}
 
-%\geometry{verbose,a4paper,tmargin=3.4cm,bmargin=3.0cm,lmargin=2.8cm,rmargin=2.3cm,headheight=3cm,headsep=0.1cm,footskip=1cm}
-\geometry{nomarginpar,verbose,a4paper,tmargin=2cm,bmargin=2.0cm,lmargin=2cm,rmargin=2cm,headheight=1cm,headsep=0.8cm,footskip=1.2cm}
+\floatsetup[table]{capposition=top}
+\captionsetup[figure]{labelfont={bf}, name={Fig.},   labelsep=period, font={footnotesize,bf}}
+\captionsetup[table]{ labelfont={bf}, name={Table},  labelsep=period, font={footnotesize,bf}}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{0pt}
+\setlength{\textfloatsep}{3pt}
+%\setlength{\intextsep}{100pt}
 
+%==============================================================================
+% 6. BIBLIOGRAPHY
+%==============================================================================
+\usepackage[square,numbers,sort&compress]{natbib}
+%\usepackage{cite}
 
 \renewcommand{\refname}{\large\textbf{References}}
-\pagestyle{fancy}
-%\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\bibfont}{\small}
 
-\fancyfoot{} % clear all footer fields
-\fancyhead{} % clear all header fields
-
-\fancyhead[LO]{\small\textbf{Name of first author (Example: Last, F. M.)}}
-\fancyhead[RO]{\small\textbf{Short title here}}
-\fancyfoot[RO]{\small \textbf{\thepage}}
-\fancyfoot[LO]{\small{\textbf{}}}
-
-\fancypagestyle{plain}{%
-\fancyhf{} % clear all header and footer fields
-
-\fancyhead[C]{\small\textbf{}}
-\fancyhead[R]{\small\textbf{}}
-%\fancyhead[L]{\small{$\bm{13^{\text{th}}}$\textbf{International Workshop \\ on Detonation for Propulsion}}}
-\fancyhead[L]{\small{\textbf{2026}}}
-\fancyfoot[R]{\small \textbf{\thepage}}
-\fancyfoot[L]{\small\textbf{}}
+% Tighter line spacing in bibliography
+\let\oldbibliography\thebibliography
+\renewcommand{\thebibliography}[1]{%
+  \oldbibliography{#1}%
+  \setlength{\itemsep}{0.2\itemsep}%
+  \setlength{\baselineskip}{\baselineskip}%
+  \setlength{\lineskiplimit}{-\maxdimen}%
 }
 
-
-
-
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% FORMAT SECTIONS
+%==============================================================================
+% 7. SECTION TITLES
+%==============================================================================
 \usepackage{titlesec}
-\usepackage{xcolor}
-\definecolor{seccol}{rgb}{0.05, 0.15, 0.7} % this defines the color of section titles
+\definecolor{seccol}{rgb}{0.05, 0.15, 0.7}   % color of section titles
 
 \titlespacing*{\section}{0pt}{1ex}{0.5ex}
 \titlespacing*{\subsection}{0pt}{1ex}{0.5ex}
 \titlespacing*{\subsubsection}{0pt}{0.3ex}{0.3ex}
 
+\titleformat{\section}
+  {\color{seccol}\normalfont\normalsize\bfseries}
+  {\color{seccol}\arabic{section}}{1ex}{}
+\titleformat{\subsection}
+  {\color{seccol}\normalfont\normalsize\itshape}
+  {\color{seccol}\arabic{section}.\arabic{subsection}}{1ex}{}
+%\titleformat{\subsubsection}
+%  {\color{seccol}\normalfont\normalsize\bfseries}
+%  {\color{seccol}\arabic{section}.\arabic{subsection}-\Alph{subsubsection}}{1ex}{}
 
-\titleformat{\section}{\color{seccol}\normalfont\normalsize\bfseries}{\color{seccol}\arabic{section}}{1ex}{}
+%==============================================================================
+% 8. HEADERS AND FOOTERS
+%==============================================================================
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+%\renewcommand{\headrulewidth}{0.6pt}
 
-%\titleformat{\subsection}{\color{seccol}\normalfont\normalsize\bfseries}{\color{seccol}\arabic{section}.\arabic{subsection}}{1ex}{}
-\titleformat{\subsection}{\color{seccol}\normalfont\normalsize\itshape\centering}{\color{seccol}\arabic{section}.\arabic{subsection}}{1ex}{}
+% Running pages
+\fancyhf{}
+\fancyfoot[RO]{\small\textbf{\thepage}}
 
-%\titleformat{\subsubsection}{\color{seccol}\normalfont\normalsize\bfseries}{\color{seccol}\arabic{section}.\arabic{subsection}-\Alph{subsubsection}}{1ex}{}
+% First page
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyhead[L]{\small\textbf{End-of-Studies Project 2026/2027}}
+  \fancyhead[R]{\small\textbf{Biostatistics Specialization}}
+  \fancyfoot[R]{\small\textbf{\thepage}}
+}
 
-\setlength\parindent{0ex}
+%==============================================================================
+% 9. TITLE AND AUTHORS
+%==============================================================================
+\usepackage{authblk}
 
-%%%%% reformat title
+\title{Briefing Note}
+\author[1]{Caroline Jaggi}
+\author[1]{Kao Bodjona}
+\author[1]{Juliette Legendre}
+\affil[1]{Third-year students, ENSAI}
+\date{}                      % moved here from \@maketitle
+
+% Custom formatting of \maketitle
 \makeatletter
 \def\@maketitle{%
   \newpage
   \null
-  %\vskip -4em%
   \begin{center}%
-  \vskip -2em%
-  \let \footnote \thanks
-    {\LARGE \bf \@title \par}%
+    \vskip -2em%
+    \let\footnote\thanks
+    {\LARGE\bf \@title \par}%
     \vskip 1.5em%
     {\large
       \lineskip .5em%
@@ -89,50 +144,18 @@
         \@author
       \end{tabular}\par}%
     \vskip 1em%
-    %{\large \@date}%
-    \date{}
   \end{center}%
   \par
   \vskip 1em
-  }
+}
 \makeatother
 
+%==============================================================================
+% 10. LINKS, URLS, AND MISCELLANEOUS
+%     (hyperref is loaded last, or nearly last)
+%==============================================================================
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+%\usepackage{lipsum}         % dummy text, useful only for testing
 
-
-
-
-\usepackage{caption}
-\captionsetup[figure]{labelfont={bf},name={Fig.},labelsep=period,font={footnotesize,bf}}
-\captionsetup[table]{labelfont={bf},name={Table},labelsep=period,font={footnotesize,bf}}
-\setlength{\abovecaptionskip}{3pt}
-\setlength{\belowcaptionskip}{0pt}
-%\setlength{\intextsep}{100pt}
-\setlength{\textfloatsep}{3pt}
-
-
-\renewcommand{\bibfont}{\small}
-\let\oldbibliography\thebibliography
-\renewcommand{\thebibliography}[1]{
-  \oldbibliography{#1}
-  \setlength{\itemsep}{0.2\itemsep}
-  \setlength{\baselineskip}{\baselineskip}
-  \setlength{\lineskiplimit}{-\maxdimen}
-}
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%% Title and author information %%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\title{Briefing note}
-
-% \author{Author Name\\
-% Organization\\
-% City, State/Province, Country}
-
-\usepackage{authblk}
-\author[1]{Caroline}
-\author[1]{Kao}
-\author[1]{Juliette}
-
-\affil[1]{Ensai}
-
+%==============================================================================
