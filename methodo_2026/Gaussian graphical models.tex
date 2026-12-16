@@ -2,9 +2,9 @@
 % Section 2: Gaussian graphical models (target: 2.5 to 3 pages)
 % ===================================================================
 
-\section{Gaussian graphical models}\label{sec:ggm}
+\section{Jumping in with gaussian graphical models}\label{sec:ggm}
 
-\subsection{Marginal and conditional independence}\label{sec:indep}
+\subsection{Characterizing marginal and conditional independence}\label{sec:indep}
 
 Let $X = (X_1, \dots, X_p)^\top \sim \mathcal{N}_p(0, \Sigma)$ with
 $\Sigma \succ 0$, let $\Theta = \Sigma^{-1}$ be the precision matrix, and let
@@ -13,7 +13,6 @@ notion of interest is conditional independence. For a Gaussian vector,
 $\Sigma_{jk} = 0$ expresses the marginal independence of $X_j$ and $X_k$,
 whereas $\Theta_{jk} = 0$ expresses their conditional independence given all
 the other variables, as stated in the following proposition.
-
 
 The graph is therefore defined by the support of $\Theta$, not by that of
 $\Sigma$. Neither notion implies the other, as the next two examples show.
@@ -104,11 +103,92 @@ not necessarily ``direct influence''. This must be kept in mind when
 interpreting an estimated graph.
 \end{remark}
 
-\subsection{Likelihood and why the MLE is not enough}\label{sec:mle}
+\subsection{Hitting the limits of maximum likelihood}\label{sec:mle}
 
+Let $X_1, \dots, X_n$ be independent copies of $X \sim \cN_p(0, \Sigma)$, and let
+$S = \frac{1}{n} \sum_{i=1}^{n} X_i X_i^\top$ be the sample covariance. Written in
+terms of the precision matrix, the log-likelihood is, up to an additive
+constant,
+\begin{equation}\label{eq:loglik}
+  \ell(\Theta) = \frac{n}{2} \Big( \log\det\Theta - \tr(S\Theta) \Big) .
+\end{equation}
+It depends on the data only through $S$, and it is concave in $\Theta$. When $S$
+is invertible, setting the gradient $\frac{n}{2}(\Theta^{-1} - S)$ to zero gives
+the maximum likelihood estimator $\hat\Theta = S^{-1}$. This estimator is not
+suited to graph estimation, for three reasons.
+\begin{itemize}
+  \item \emph{It is dense.} With probability one, no entry of $S^{-1}$ is exactly
+        zero, so the estimated graph is complete, whatever the true graph.
+  \item \emph{It is unstable when $p$ is not small compared with $n$.} Even for
+        $n > p + 1$, $\E(S^{-1}) = \frac{n}{n - p - 1}\, \Theta$: with $p = n/2$,
+        the entries of $\Theta$ are overestimated by a factor of about two.
+  \item \emph{It does not exist when $p > n$.}
+\end{itemize}
 
+\begin{proposition}[No maximum likelihood estimator when $p > n$]\label{prop:nomle}
+If $p > n$, the function $\Theta \mapsto \log\det\Theta - \tr(S\Theta)$ is
+unbounded above on positive definite matrices.
+\end{proposition}
 
-\subsection{The graphical lasso}\label{sec:glasso}
+One therefore needs an estimator that exists when $p > n$ and that sets entries
+of $\Theta$ exactly to zero. Since an edge is a non-zero entry, the natural
+assumption is that the graph is sparse.
+
+\subsection{Making the graph sparse with the graphical lasso}\label{sec:glasso}
+
+The graphical lasso \citep{friedman2008} adds an $\ell_1$ penalty on the
+off-diagonal entries of the precision matrix:
+\begin{equation}\label{eq:glasso}
+  \hat\Theta_\gamma = \argmax_{\Theta \succ 0} \Big\{ \log\det\Theta
+     - \tr(S\Theta) - \gamma \sum_{j \neq k} |\Theta_{jk}| \Big\},
+  \qquad \gamma > 0,
+\end{equation}
+and estimates the graph by
+$\hat E_\gamma = \{ (j, k) : \hat\Theta_{\gamma, jk} \neq 0 \}$. The criterion is
+strictly concave, and its maximiser exists and is unique as soon as the diagonal
+entries of $S$ are positive, even when $p > n$.
+
+\paragraph{Why entries are exactly zero.}
+The mechanism is that of the lasso. For a single number, the solution of
+\begin{equation}\label{eq:softthr}
+  \argmin_{b \in \R} \Big\{ \tfrac12 (b - a)^2 + \gamma |b| \Big\}
+  = \operatorname{sign}(a)\, \big( |a| - \gamma \big)_+
+\end{equation}
+is exactly zero as soon as $|a| \le \gamma$: small values are set to zero, large
+ones are shrunk by $\gamma$. For \eqref{eq:glasso}, the optimality conditions
+read
+\[
+  \hat\Theta^{-1} - S = \gamma Z, \qquad Z_{jj} = 0, \qquad
+  Z_{jk} = \operatorname{sign}(\hat\Theta_{jk}) \text{ if } \hat\Theta_{jk} \neq 0,
+  \qquad |Z_{jk}| \le 1 \text{ if } \hat\Theta_{jk} = 0 .
+\]
+Two consequences follow. The estimated covariance $\hat\Sigma = \hat\Theta^{-1}$
+has the same diagonal as $S$, and an entry $\hat\Theta_{jk}$ can vanish only if
+$|\hat\Sigma_{jk} - S_{jk}| \le \gamma$. Moreover, if
+$\gamma \ge \max_{j \neq k} |S_{jk}|$, the solution is
+$\hat\Theta = \diag(1/S_{11}, \dots, 1/S_{pp})$ and the estimated graph is
+empty. Decreasing $\gamma$ from this value gives a path of denser and denser
+graphs.
+
+\paragraph{Computation, theory and tuning.}
+\citet{friedman2008} solve \eqref{eq:glasso} by block coordinate descent: the
+precision matrix is updated one row and column at a time, and each update is a
+lasso regression. A simpler alternative, neighbourhood selection
+\citep{meinshausen2006}, regresses each variable on all the others with a lasso
+penalty and links two variables when one regression selects the other; it
+recovers the graph but gives no estimate of $\Theta$. On the theoretical side,
+\citet{ravikumar2011} show that the graphical lasso recovers the true graph with
+high probability when $n$ is large compared with $d^2 \log p$, where $d$ is the
+maximal degree of the graph, under an irrepresentability condition and if the
+non-zero entries of $\Theta$ are not too small. In practice, $\gamma$ is chosen
+along the path, by a BIC-type criterion or by cross-validation of the
+likelihood; the latter tends to select too many edges.
+
+In the functional case, each node carries a curve summarised by $M$ scores.
+Each entry $\Theta_{jk}$ then becomes an $M \times M$ block, and the absolute
+value $|\Theta_{jk}|$ becomes the Frobenius norm $\norm{\Theta_{jk}}_F$
+(Section~\ref{sec:fglasso}).
+
 
 
 

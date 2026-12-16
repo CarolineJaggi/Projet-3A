@@ -2,7 +2,7 @@
 % Section 5: Estimation (target: 2 to 2.5 pages)
 % ===================================================================
 
-\section{Estimation: the functional graphical lasso}\label{sec:estimation}
+\section{Rebuilding the graph with the functional graphical lasso}\label{sec:estimation}
 
 A precision operator that does not exist cannot be estimated directly.
 \citet{qiao2019} therefore proceed in two steps: each curve is first summarised
@@ -35,8 +35,6 @@ Step & Input & Output & Tuning \\
 The first step deals with the infinite dimension of each node, the second with
 the large number of nodes. Their errors add up, and controlling them is the
 purpose of the theory in Section~\ref{sec:theory}.
-
-\subsection{Two sources of dimensionality}\label{sec:dimension}
 
 In the scalar case, the precision matrix has $p(p+1)/2$ parameters, and when
 $p > n$ the sample covariance is singular: one relies on the sparsity of the
@@ -80,7 +78,7 @@ This has three consequences.
 The method therefore has two tuning parameters: $M$, which sets the complexity
 of each node, and the penalty $\gamma$, which sets the number of edges.
 
-\subsection{Estimated scores}\label{sec:scores}
+\subsection{Estimating the scores}\label{sec:scores}
 
 Fix a node and let $X_1, \dots, X_n$ be independent copies of its curve, whose
 mean is no longer assumed to be zero. The mean and covariance kernel are
@@ -170,6 +168,8 @@ value of $M$ that best predicts the held-out measurements is kept.
 The same $M$ is used for all nodes, so that the blocks of the precision matrix
 are square.
 
+\subsection{Deciding the number of components to keep}
+
 \paragraph{Accuracy.}
 The estimated eigenpairs are those of an operator $\widehat{\cK}$ close to
 $\cK$. The following classical bound, proved in \citet{bosq2000} and
@@ -205,6 +205,7 @@ This bound has three consequences.
         by the corresponding eigenfunctions is identifiable.
 \end{itemize}
 
+\subsection{Selecting edges block by block}
 
 \paragraph{Back to $p$ nodes.}
 In the graphical model, $p$ separate FPCAs are performed, one per node, each
@@ -229,10 +230,167 @@ carry the dependence between nodes. A link carried by a low-variance component
 is lost if $M$ is too small.
 \end{remark}
 
-\subsection{Penalised likelihood}\label{sec:fglasso}
+Write $S = S^M$ and $d = pM$. The score vectors $\xi_1, \dots, \xi_n \in \R^d$
+are Gaussian, so their log-likelihood is \eqref{eq:loglik} with $d$ in place of
+$p$, and by Proposition~\ref{prop:nomle} the maximum likelihood estimator does
+not exist when $d > n$. For the EEG data, $d = 64 \times 6 = 384$ is much larger
+than $n = 77$. As in Section~\ref{sec:glasso}, the estimator must be penalised,
+and the natural constraint is the one of the model: few edges, that is, few
+non-zero blocks.
 
-\subsection{Algorithm and choice of \texorpdfstring{$\gamma$}{gamma}}\label{sec:algo}
+\begin{definition}[Functional graphical lasso]\label{def:fglasso}
+For $\gamma > 0$, the estimator of \citet{qiao2019} is
+\begin{equation}\label{eq:fglasso}
+  \hat\Theta^M = \argmax_{\Theta \succ 0} \Big\{ \log\det\Theta - \tr(S\Theta)
+     - \gamma \sum_{j \neq k} \norm{\Theta_{jk}}_F \Big\},
+\end{equation}
+and the estimated graph is
+$\hat E = \{ (j, k) : \norm{\hat\Theta^M_{jk}}_F \neq 0 \}$.
+\end{definition}
 
+The diagonal blocks $\Theta_{jj}$ are not penalised, since they describe each
+node alone and not the graph. For $M = 1$, $\norm{\Theta_{jk}}_F =
+|\Theta_{jk}|$ and \eqref{eq:fglasso} reduces to the graphical lasso
+\eqref{eq:glasso}. The following toy problem shows why the Frobenius norm,
+rather than a penalty on each entry, produces a graph.
 
-\bibliographystyle{plainnat}\bibliography{\subfix{../references}}{}
+\begin{lemma}[Block soft-thresholding]\label{lem:blockthr}
+For $A \in \R^{M \times M}$ and $\gamma > 0$,
+\[
+  \argmin_{B \in \R^{M \times M}} \Big\{ \tfrac12 \norm{B - A}_F^2
+     + \gamma \norm{B}_F \Big\}
+  = \Big( 1 - \frac{\gamma}{\norm{A}_F} \Big)_{\!+} A ,
+\]
+with value $0$ when $A = 0$. In particular, the solution vanishes as soon as
+$\norm{A}_F \le \gamma$.
+\end{lemma}
 
+This is the block version of the soft-thresholding \eqref{eq:softthr}: a
+whole block is kept or removed at once, as in the group lasso
+\citep{yuan2006}. An $\ell_1$ penalty on each entry would instead threshold
+entries one by one, leaving zeros scattered inside the blocks without removing
+whole blocks, hence without producing a graph. The same mechanism appears in
+the optimality conditions of \eqref{eq:fglasso}.
+
+\subsection{Characterizing the solution}
+
+\begin{proposition}[Optimality conditions]\label{prop:kkt}
+A matrix $\hat\Theta \succ 0$ solves \eqref{eq:fglasso} if and only if there is
+a symmetric matrix $Z$, with blocks $Z_{jk}$, such that
+\[
+  \hat\Theta^{-1} - S = \gamma Z, \qquad Z_{jj} = 0, \qquad
+  Z_{jk} = \frac{\hat\Theta_{jk}}{\norm{\hat\Theta_{jk}}_F}
+    \text{ if } \hat\Theta_{jk} \neq 0, \qquad
+  \norm{Z_{jk}}_F \le 1 \text{ if } \hat\Theta_{jk} = 0 .
+\]
+\end{proposition}
+
+\begin{corollary}\label{cor:kkt}
+Let $\hat\Theta$ solve \eqref{eq:fglasso} and $\hat\Sigma = \hat\Theta^{-1}$.
+\begin{enumerate}[label=(\roman*)]
+  \item The diagonal blocks are those of the sample covariance:
+        $\hat\Sigma_{jj} = S_{jj}$.
+  \item If $\hat\Theta_{jk} = 0$, then $\norm{\hat\Sigma_{jk} - S_{jk}}_F \le
+        \gamma$; if $\hat\Theta_{jk} \neq 0$, this norm equals $\gamma$.
+  \item Let $\gamma_{\max} = \max_{j \neq k} \norm{S_{jk}}_F$. If the blocks
+        $S_{jj}$ are invertible and $\gamma \ge \gamma_{\max}$, then
+        $\hat\Theta = \diag(S_{11}^{-1}, \dots, S_{pp}^{-1})$: the estimated
+        graph is empty.
+  \item The solution, when it exists, is unique.
+\end{enumerate}
+\end{corollary}
+
+After FPCA, $S_{jj} = \diag(\hat\lambda_{j1}, \dots, \hat\lambda_{jM})$ is
+invertible as soon as $M$ does not exceed the number of non-zero eigenvalues;
+existence of a solution is shown in the supplement of \citet{qiao2019}.
+
+\begin{remark}[Invariance to the choice of eigenfunctions]\label{rem:invariance}
+Let $O = \diag(O_1, \dots, O_p)$ with $O_j$ orthogonal of size $M$. Replacing
+the scores $\hat\xi_{ij}$ by $O_j \hat\xi_{ij}$ replaces $S$ by $O S O^\top$, and
+\eqref{eq:fglasso} is then solved by $O \hat\Theta O^\top$: the determinant and
+the trace are unchanged, and the block $O_j \hat\Theta_{jk} O_k^\top$ has the
+same Frobenius norm as $\hat\Theta_{jk}$. The estimated graph therefore depends
+neither on the arbitrary sign of the estimated eigenfunctions nor on the choice
+of basis when two eigenvalues are equal, but only on the spaces they span.
+\end{remark}
+
+% Check the details against Section 3 of the paper.
+\subsection{Computing the graph}
+
+As for the graphical lasso \citep{friedman2008}, the precision matrix is updated
+one node at a time. Fix a node $j$ and reorder the coordinates so that it comes
+last:
+\[
+  \Theta = \begin{pmatrix} A & w \\ w^\top & B \end{pmatrix}, \qquad
+  S = \begin{pmatrix} S_{-j} & s \\ s^\top & S_{jj} \end{pmatrix},
+\]
+where $A = \Theta_{-j,-j}$, $B = \Theta_{jj}$, and $w = \Theta_{-j,j}$ is made of
+the blocks $w_k = \Theta_{kj}$, $k \neq j$.
+
+\begin{proposition}[Update of one node]\label{prop:nodeupdate}
+For fixed $A$, criterion \eqref{eq:fglasso} is maximised in $(w, B)$ by
+$B = S_{jj}^{-1} + w^\top A^{-1} w$, where $w$ minimises the convex function
+\begin{equation}\label{eq:subproblem}
+  g(w) = \tfrac12 \tr\big( S_{jj}\, w^\top A^{-1} w \big) + \tr(s^\top w)
+         + \gamma \sum_{k \neq j} \norm{w_k}_F .
+\end{equation}
+\end{proposition}
+
+Problem \eqref{eq:subproblem} is a group lasso. It is solved block by block: with
+the other blocks fixed, let
+$r_k = \sum_{l \neq k} (A^{-1})_{kl}\, w_l\, S_{jj} + s_k$.
+
+\begin{lemma}[Update of one block]\label{lem:blockupdate}
+The minimum of $g$ in $w_k$ is $w_k = 0$ if $\norm{r_k}_F \le \gamma$. Otherwise,
+write $(A^{-1})_{kk} = P \diag(a) P^\top$ and $S_{jj} = Q \diag(b) Q^\top$, and
+set $\tilde r = P^\top r_k Q$. Then
+\[
+  w_k = P \tilde w Q^\top, \qquad
+  \tilde w_{ab} = -\frac{\tilde r_{ab}}{a_a b_b + \gamma/\rho},
+\]
+where $\rho = \norm{w_k}_F$ is the unique positive root of
+$\sum_{a,b} \tilde r_{ab}^2 / (a_a b_b \rho + \gamma)^2 = 1$.
+\end{lemma}
+
+After FPCA, $S_{jj}$ is diagonal, so that $Q = I$. The full algorithm reads
+as follows.
+\begin{enumerate}
+  \item Initialise with $\Theta = \diag(S_{jj}^{-1})$, the solution for
+        $\gamma \ge \gamma_{\max}$, and $\Sigma = \Theta^{-1}$.
+  \item For each node $j$:
+        \begin{enumerate}
+          \item compute $A^{-1} = \Sigma_{-j,-j} - \Sigma_{-j,j}\,
+                \Sigma_{jj}^{-1}\, \Sigma_{j,-j}$, without inverting a matrix of
+                size $(p-1)M$;
+          \item minimise \eqref{eq:subproblem} by cycling
+                Lemma~\ref{lem:blockupdate} over the blocks $w_k$;
+          \item set $\Theta_{-j,j} = w$, $\Theta_{jj} = S_{jj}^{-1} +
+                w^\top A^{-1} w$, and update $\Sigma_{jj} = S_{jj}$,
+                $\Sigma_{-j,j} = -A^{-1} w S_{jj}$,
+                $\Sigma_{-j,-j} = A^{-1} + A^{-1} w S_{jj} w^\top A^{-1}$.
+        \end{enumerate}
+  \item Repeat until $\Theta$ no longer changes.
+\end{enumerate}
+Each node update maximises the criterion exactly in $(w, B)$, so the criterion
+increases at every step, and step 2(c) enforces $\Sigma_{jj} = S_{jj}$, as
+required by Corollary~\ref{cor:kkt}(i). When $\gamma$ is large, the problem
+can also be split in advance: if one links $j$ and $k$ whenever
+$\norm{S_{jk}}_F > \gamma$, the solution has no edge between two connected
+components of this graph, which can then be solved separately. This is the
+block version of the screening rule of \citet{witten2011} and
+\citet{mazumder2012}.
+
+\subsection{Choosing the density of the graph}
+
+\paragraph{Choice of $\gamma$.}
+By Corollary~\ref{cor:kkt}(iii), $\gamma_{\max} = \max_{j \neq k}
+\norm{S_{jk}}_F$ is the largest useful value. Solutions are computed along a
+decreasing grid $\gamma_1 = \gamma_{\max} > \gamma_2 > \dots$, each one started
+from the previous solution, which gives a path of graphs that become denser and
+denser. A point on the path can be chosen by a BIC-type criterion, which adds to
+$-2\ell(\hat\Theta)$ a penalty growing with the number of non-zero parameters,
+by cross-validating the log-likelihood on held-out individuals, or by fixing
+the density of the graph in advance.
+% Check in Section 5.2 of the paper: EEG graphs keep about 5% of the edges.
+In the EEG application, \citet{qiao2019} tune $\gamma$ so as to keep about
+5\,\% of the possible edges.

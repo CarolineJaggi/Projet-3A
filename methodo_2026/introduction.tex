@@ -1,3 +1,23 @@
-\color{red}
-Enjeu : identifier la structure de dépendance pour des données fonctionnelles
+% ===================================================================
+% Section 2: Introduction (target: 1 page)
+% ===================================================================
+
+\section{Introduction}\label{sec:introduction}
+
 \color{black}
+
+Many applications require understanding how dozens or even hundreds of variables interact simultaneously. However, identifying and analyzing these interactions can be particularly challenging. Graphical models can be considered as a solution to this issue. \\
+
+A graph is a structure used to represent relationships between different variables. It consists of nodes which represent the variables of interest and of edges which describe the dependency between two variables. Its main interest relies on its capacity to offer a visual and intuitive representation of complex dependency structures, even in higher dimensions. Its ability to eliminate false correlations is another advantage.
+\\
+
+A straightforward example can be found when observing the link between ice cream consumption, sunlight and sun-burns. During the summer, a strong correlation can be observed between ice cream sales and the number of sunburn cases. However, eating ice cream does not cause sunburn; rather, both variables are influenced by a common underlying factor: sun exposure. In a graphical model, once the variable \textit{sun exposure} is taken into account, the variables \textit{ice cream sales} and \textit{sunburn cases} become conditionally independent. \\
+
+\color{purple}
+Peut-on insérer le grahique traduit dans l'introduction ou vaut-il mieux le laisser en annexe ? \\
+
+\color{black}
+Graphs can either be directed or undirected. Unlike directed graphs, undirected graph do not encode any notion of direction between variables. Our work will exclusively focus on them. \\
+
+In classical graphical models, nodes typically represent scalar variables. However, in more complex settings, they can also represent functions, which may be infinite-dimensional objects. This is notably the case in functional graphical models, where each node represents a functional variable rather than a scalar one. \\
+
