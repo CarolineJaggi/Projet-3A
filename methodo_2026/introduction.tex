@@ -4,20 +4,14 @@
 
 \section{Introduction}\label{sec:introduction}
 
-\color{black}
+Many modern scientific applications require understanding how dozens, hundreds, or even thousands of variables interact simultaneously. Identifying and analyzing these interactions from raw data is particularly challenging because marginal associations frequently conflate direct couplings with indirect pathways or confounding effects. Graphical models provide a principled statistical framework to address this issue. A graph $G=(V,E)$ represents a system through nodes $v\in V$ corresponding to the variables of interest and edges $(u,v)\in E$ encoding their conditional dependence structure. Beyond offering an interpretable visual summary in high dimensions, the primary appeal of graphical models lies in their ability to eliminate indirect correlations and isolate direct conditional relationships. \\
 
-Many applications require understanding how dozens or even hundreds of variables interact simultaneously. However, identifying and analyzing these interactions can be particularly challenging. Graphical models can be considered as a solution to this issue. \\
+In classical graphical models, nodes represent scalar random variables. However, in many contemporary settings, observations are naturally recorded as continuous curves, trajectories, or surfaces indexed over a domain such as time, frequency, or space, which are infinite-dimensional objects. Reducing such data to scalar summaries (e.g., means or maxima) loses key temporal and shape information, while treating dense grids as raw vectors ignores smoothness and increases dimensionality. Functional data analysis models these objects directly, extending graphs into functional graphical models in which each node represents a random function \citep{qiao2019}. \\ 
 
-A graph is a structure used to represent relationships between different variables. It consists of nodes which represent the variables of interest and of edges which describe the dependency between two variables. Its main interest relies on its capacity to offer a visual and intuitive representation of complex dependency structures, even in higher dimensions. Its ability to eliminate false correlations is another advantage.
-\\
+A classic motivating example is the electroencephalography (EEG) dataset from an alcoholism study involving $n=122$ subjects divided into an alcoholic group and a control group \citep{zhang1995event,qiao2019}. During the experiment, each subject's brain activity was recorded over a one-second interval at $256$ time points using $64$ electrodes placed at standard locations on the scalp \citep{qiao2019}. Each electrode thus produces a full temporal curve rather than a static measurement. A naive approach would be to estimate a separate graph at each time point. However, these pointwise graphs are hard to interpret together, cannot easily handle irregular sampling, and miss cross-time dependencies: two curves $g_j(t)$ and $g_l(t)$ can be conditionally uncorrelated at every instant $t$ while still being correlated across different instants $s \neq t$ \citep{qiao2019}. \\
 
-A straightforward example can be found when observing the link between ice cream consumption, sunlight and sun-burns. During the summer, a strong correlation can be observed between ice cream sales and the number of sunburn cases. However, eating ice cream does not cause sunburn; rather, both variables are influenced by a common underlying factor: sun exposure. In a graphical model, once the variable \textit{sun exposure} is taken into account, the variables \textit{ice cream sales} and \textit{sunburn cases} become conditionally independent. \\
+Functional graphical models accommodate this structure by associating each node of the graph with a random function, allowing researchers to recover a single, interpretable network that reflects the global conditional dependence structure across regions \citep{qiao2019}. In neuroscience, these models have been used to compare connectivity across populations, including alcoholic versus nonalcoholic cohorts, decision-making tasks, and clinical groups \citep{qiao2019}. At the same time, moving from scalars to functions introduces substantial statistical and computational challenges such as infinite-dimensional covariance operators, basis or principal-component truncation and  regularization that motivate our work.
 
-\color{purple}
-Peut-on insérer le grahique traduit dans l'introduction ou vaut-il mieux le laisser en annexe ? \\
-
-\color{black}
-Graphs can either be directed or undirected. Unlike directed graphs, undirected graph do not encode any notion of direction between variables. Our work will exclusively focus on them. \\
-
-In classical graphical models, nodes typically represent scalar variables. However, in more complex settings, they can also represent functions, which may be infinite-dimensional objects. This is notably the case in functional graphical models, where each node represents a functional variable rather than a scalar one. \\
-
+% TODO (March update): Reposition the objectives, methodological choices, and
+% contributions of this study relative to the theoretical, algorithmic, and
+% empirical work completed by March, and outline the structure of the report.
