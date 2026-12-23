@@ -1,0 +1,51 @@
+% ===================================================================
+% Section 5: Theoretical guarantees (target: half a page)
+% ===================================================================
+
+\section{Does the method recover the true graph?}\label{sec:theory}
+
+Two errors separate $\hat E$ from the true graph $E$: the scores are estimated,
+and the curves are truncated at $M$ components. \citet{qiao2019} control both
+when $p$ grows with $n$. We state their two main results in simplified form. The
+number of components may also grow, $M \asymp n^{\alpha}$ with $\alpha \ge 0$, and
+the eigenvalues decay polynomially, $\lambda_{jm} \asymp m^{-\beta}$ with
+$\beta > 1$. Condition~1 of the paper also requires bounded eigenfunctions
+and gaps between neighbouring eigenvalues that are not too small.
+
+\begin{theorem}[Concentration of $S^M$]\label{thm:concentration}
+Under Condition~1 of \citet{qiao2019}, there are constants $C_1, C_2 > 0$ such
+that, for every entry $(a, b)$ and every small enough $\varepsilon > 0$,
+\[
+  \mathbb{P}\big( |S^M_{ab} - \Sigma^M_{ab}| \ge \varepsilon \big)
+  \le C_2 \exp\big( -C_1\, n^{1 - 2\alpha(1 + \beta)}\, \varepsilon^2 \big) .
+\]
+\end{theorem}
+
+The exponent can be read from Proposition~\ref{prop:perturbation}: the error on
+$\hat\phi_{jm}$ is amplified by $1/\delta_{jm}$, which is at most of order
+$M^{1 + \beta}$. Everything happens as if only $n / M^{2(1 + \beta)}$ curves were
+available. For fixed $M$ ($\alpha = 0$), the scalar rate is recovered.
+
+\begin{theorem}[Graph recovery]\label{thm:recovery}
+Let $\tau > 2$, let $d$ be the maximal degree of the graph and let
+$\Theta_{\min} = \min_{(j,k) \in E} \norm{\Theta^M_{jk}}_F$. Under
+Conditions~2--5 of \citet{qiao2019}, for a suitable $\gamma$ and a large enough
+constant $C$,
+\[
+  n^{1 - 2\alpha(2 + \beta)} \ge C \big( d^2 + \Theta_{\min}^{-2} \big)\,
+  \tau \log(pM)
+  \quad \Longrightarrow \quad
+  \mathbb{P}\big( \hat E = E \big) \ge 1 - (pM)^{2 - \tau} .
+\]
+\end{theorem}
+
+The number of nodes enters only through its logarithm, so $p$ can be much larger
+than $n$ if the graph is sparse (small $d$) and its edges are strong enough
+(large $\Theta_{\min}$). For $\alpha = 0$, the condition has the same
+form as that of \citet{ravikumar2011} for the graphical lasso. The assumptions have a simple
+reading. Condition~2 extends Condition~1 to curves of finite dimension, possibly
+much larger than $M$. Conditions~3 and~4 require the truncation bias to be small
+compared with the weakest edge, so that dropping components does not change the
+graph. Condition~5, called irrepresentability, prevents absent edges from being
+too correlated with present ones. Conditions~3--5 involve
+unknown quantities and cannot be checked on data.

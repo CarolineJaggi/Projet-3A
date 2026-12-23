@@ -2,48 +2,30 @@
 \input{parametres}
 \begin{document}
 
-\maketitle
-
-\vspace{0.5cm}
+\input{page_de_garde}
 
 \begin{abstract}
 Graphical models describe the conditional dependence structure between many variables. This report studies their extension to functional data, where each node of the graph is a random curve, such as the EEG signal recorded at one electrode. We first recall Gaussian graphical models and the graphical lasso,
-which estimates a sparse precision matrix. The functional setting raises a specific difficulty: covariance operators are compact and have no bounded inverse, so a precision operator cannot be defined directly. Following Qiao and al.\ (2019), each curve is first reduced to a finite number of scores by
-functional principal component analysis (FPCA). A block-sparse precision matrix is then estimated with the functional graphical lasso, which penalises the Frobenius norm of each off-diagonal block, so that an entire block is either kept or set to zero. We detail the optimality conditions of this estimator and a block coordinate descent algorithm. The choice of its two tuning parameters, the number of components $M$ and the penalty $\gamma$ is also discussed. \\ 
+which estimates a sparse precision matrix. The functional setting raises a specific difficulty: covariance operators are compact and have no bounded inverse, so a precision operator cannot be defined directly. Following \citet{qiao2019}, each curve is first reduced to a finite number of scores by
+functional principal component analysis (FPCA). A block-sparse precision matrix is then estimated with the functional graphical lasso, which penalises the Frobenius norm of each off-diagonal block, so that an entire block is either kept or set to zero. We detail the optimality conditions of this estimator and a block coordinate descent algorithm. The choice of its two tuning parameters, the number of components $M$ and the penalty $\gamma$ is also discussed, together with the conditions under which the true graph is recovered. \\ 
 
-\noindent Key words : Functional Graphical Models, Lasso Regularization, Gaussian graphical models
+\noindent \textbf{Keywords:} functional graphical models, lasso regularization, Gaussian graphical models
 
 \end{abstract}
 
-\vspace{0.5cm}
-
-\tableofcontents
-
-\newpage
+{\small\tableofcontents}
 
 \input{introduction}
 
-\newpage
-
 \input{Gaussian graphical models}
-
-\newpage
 
 \input{functional graphical models}
 
-\newpage
-
 \input{estimation}
-
-\newpage
 
 \input{theory}
 
-\newpage
-
 \input{discussion}
-
-\newpage
 
 \bibliographystyle{plainnat}
 \bibliography{references}

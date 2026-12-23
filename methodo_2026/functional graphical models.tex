@@ -2,16 +2,7 @@
 % Section 3: Functional graphical models (target: 2 to 2.5 pages)
 % ===================================================================
 
-\section{When nodes become curves : functional graphical models}\label{sec:graphicalmodels}
-
-\color{red}
-\begin{enumerate}
-    \item Qu'est ce que des données fonctionnelles ? 
-    \item Comment réduire la dimension ?
-    \item Retour aux modèles graphiques avec la Table 1.
-    \item La prodédure définition 4.4
-\end{enumerate}
-\color{black}
+\section{When nodes become curves: functional graphical models}\label{sec:graphicalmodels}
 
 \subsection{Functional Data and Challenges}
 
@@ -37,129 +28,63 @@ $\mathcal{H} = L^2(\mathcal{T})$ (equivalence classes of square-integrable
 functions on $\mathcal{T}$ with $\langle f,g \rangle = \int_{\mathcal{T}} f(t)g(t)\,dt$)
 and assume $\mathbb{E}\,\|X_j\|_{L^2(\mathcal{T})}^2 < \infty$ for each $j \in V$.
 
-\paragraph{Covariance operator and spectral decomposition.}
-In finite dimension, covariance is a matrix $\Sigma$. For functions, the
-cross-covariance operator $\Gamma_{X_j X_k} \colon \mathcal{H} \to \mathcal{H}$
-is defined by
+\paragraph{Covariance operator.}
+In finite dimension, covariance is a matrix $\Sigma$. For functions, it is
+replaced by the cross-covariance operators
+$\cK_{jk} \colon L^2(\cT) \to L^2(\cT)$, defined by
 \[
-\big\langle f, \Gamma_{X_j X_k} g \big\rangle
+\big\langle f, \cK_{jk}\, g \big\rangle
 = \mathbb{E}\Big(\langle f, X_j - \mu_j \rangle\,\langle g, X_k - \mu_k \rangle\Big),
+\qquad
+(\cK_{jk}\, g)(t) = \int_{\cT} K_{jk}(t,s)\,g(s)\,ds,
 \]
-and, when it admits a kernel $C_{jk}(t,s)$, by
-\[
-\big(\Gamma_{X_j X_k} g\big)(t) = \int_{\mathcal{T}} C_{jk}(t,s)\,g(s)\,ds.
-\]
-For a single node, the kernel is $K_{jj}(s,t) = \operatorname{Cov}(X_j(s), X_j(t))$;
-we write $\mathcal{C}$ for the covariance operator of one node ($\Gamma_{X_j X_j}$)
-or the block operator $(\Gamma_{X_j X_k})_{j,k}$ across all $p$ nodes. It is:
+with kernel $K_{jk}(t,s) = \Cov(X_j(t), X_k(s))$. For a single node, the
+covariance operator $\cK_{jj}$ is:
 \begin{itemize}
-  \item \textbf{Self-adjoint:} $\langle f, \mathcal{C} g \rangle = \langle \mathcal{C} f, g \rangle$, i.e.\ $K_{jj}(s,t) = K_{jj}(t,s)$ (and $\Gamma_{X_k X_j} = \Gamma_{X_j X_k}^*$ in block form).
-  \item \textbf{Positive:} $\langle f, \mathcal{C} f \rangle = \operatorname{Var}(\langle f, X_j \rangle) \ge 0$ for every $f \in \mathcal{H}$.
-  \item \textbf{Trace-class, hence compact:} $\mathbb{E}\|X_j - \mu_j\|^2 < \infty$ implies finite trace, so $\mathcal{C}$ is compact.
+  \item \textbf{Self-adjoint:} $\langle f, \cK_{jj}\, g \rangle = \langle \cK_{jj} f, g \rangle$, i.e.\ $K_{jj}(s,t) = K_{jj}(t,s)$ (and $\cK_{kj} = \cK_{jk}^*$ for two nodes).
+  \item \textbf{Positive:} $\langle f, \cK_{jj} f \rangle = \Var(\langle f, X_j \rangle) \ge 0$ for every $f \in \mathcal{H}$.
+  \item \textbf{Trace-class, hence compact:} $\mathbb{E}\|X_j - \mu_j\|^2 < \infty$ implies finite trace, so $\cK_{jj}$ is compact.
 \end{itemize}
-By the spectral theorem, $\mathcal{C}$ admits eigenpairs $(\lambda_{jk}, \phi_{jk})$
-with $\lambda_{j1} \ge \lambda_{j2} \ge \dots \ge 0$ and orthonormal eigenfunctions
-$\phi_{jk}$, yielding the Karhunen--Lo\`eve expansion
-\[
-X_{ij}(t) = \mu_j(t) + \sum_{k=1}^{\infty} a_{ijk}\,\phi_{jk}(t),
-\qquad \operatorname{Var}(a_{ijk}) = \lambda_{jk}.
-\]
+It can therefore be diagonalised, which Section~\ref{sec:kl} uses to replace each
+curve by a few scores. Compactness also has a cost: the eigenvalues decay to
+$0$, so $\cK_{jj}$ has no bounded inverse, and the precision matrix has no direct
+functional analogue. Section~\ref{sec:edges} explains how the graph is defined
+nevertheless.
 
-\paragraph{Precision and conditional independence.}
-In the classical Gaussian case, the precision matrix $\Omega = \Sigma^{-1}$ is
-well defined when $\Sigma \succ 0$, and zero off-diagonal entries encode
-conditional independence. In the functional case, because $\mathcal{C}$ is
-compact, its eigenvalues decay to $0$ and it has no bounded inverse on
-$\mathcal{H}$: there is therefore no direct operator analogue of $\Omega$.
-Instead, conditional dependence between nodes $j$ and $k$ is formulated via
-the conditional cross-covariance function $C_{jk}(s,t)$ given the remaining
-$p-2$ functions: no edge links $j$ and $k$ if and only if $C_{jk}(s,t) = 0$
-for all $(s,t) \in \mathcal{T}^2$.
-
-\paragraph{Truncation to finite blocks.}
-To recover a tractable precision object, practical estimation truncates each
-curve to its first $M$ scores (via smoothing or functional PCA), turning the
-$n \times p \times L$ observations into vectors $a_i^M \in \mathbb{R}^{Mp}$.
-In the Gaussian setting, $a_i^M$ has covariance $\Sigma^{*M}$ and precision
-$\Theta^{*M} = (\Sigma^{*M})^{-1}$ for finite $M$, and block sparsity
-characterises the graph structure:
-\[
-E = \big\{(j,l) \colon \|\Theta^{*M}_{jl}\|_F \neq 0,\; j \neq l\big\}.
-\]
-
-Table~\ref{tab:seven-aspects} summarises the seven shifts from the classical
-graphical setting to the functional one.
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X
-                              >{\raggedright\arraybackslash}X@{}}
-\toprule
-Aspect & Classical case & Functional case \\
-\midrule
-Nature of a node
-  & real random variable $X_j \in \mathbb{R}$
-  & random function $X_j \in L^2(\mathcal{T})$ \\
-Data structure
-  & $n \times p$ array
-  & $n \times p \times L$ array (curves observed at $L$ time points) \\
-Covariance
-  & matrix $\Sigma \in \mathbb{R}^{p \times p}$
-  & (cross-)covariance operators $\mathcal{K}_{jk} \colon L^2(\mathcal{T}) \to L^2(\mathcal{T})$ \\
-Precision
-  & $\Theta = \Sigma^{-1}$
-  & no bounded inverse: precision is not directly defined \\
-Conditional independence
-  & $\Theta_{jk} = 0$
-  & zero conditional cross-covariance; in practice, zero block
-    $\Theta_{jk} \in \mathbb{R}^{M \times M}$ \\
-Dimension
-  & $p$
-  & infinite, reduced to $pM$ by functional PCA \\
-Estimation
-  & graphical lasso, penalty $|\Theta_{jk}|$
-  & functional graphical lasso, penalty $\|\Theta_{jk}\|_F$ \\
-\bottomrule
-\end{tabularx}
-\caption{Summary of the shifts from classical to functional graphical models.}
-\label{tab:seven-aspects}
-\end{table}
-\subsection{Measuring dependence}
-In practice, we observe a sample of $n$ independent and identically distributed realizations of the $p$ curves over the interval $[0, 1]$. Let $X_{ij}(t)$ denote the curve observed for subject $i \in \{1, \dots, n\}$ and node $j \in \{1, \dots, p\}$.
+\subsection{Measuring dependence}\label{sec:measuring}
+In practice, we observe a sample of $n$ independent and identically distributed realizations of the $p$ curves over the domain $\cT$. Let $X_{ij}(t)$ denote the curve observed for subject $i \in \{1, \dots, n\}$ and node $j \in \{1, \dots, p\}$.
 
 For each node $j \in \{1, \dots, p\}$, the \textbf{theoretical mean function} is defined by the pointwise expectation:
 \[
-\mu_j(t) = \mathbb{E}[X_j(t)], \qquad \forall t \in [0, 1].
+\mu_j(t) = \mathbb{E}[X_j(t)], \qquad \forall t \in \cT.
 \]
 Its \textbf{natural estimator} (empirical functional mean) is given by:
 \[
-\hat{\mu}_j(t) = \frac{1}{n} \sum_{i=1}^n X_{ij}(t), \qquad \forall t \in [0, 1].
+\hat{\mu}_j(t) = \frac{1}{n} \sum_{i=1}^n X_{ij}(t), \qquad \forall t \in \cT.
 \]
-This estimator allows us to define the centered observations $g_{ij}(t) = X_{ij}(t) - \hat{\mu}_j(t)$ (the empirical counterpart of $X_{ij}(t) - \mu_j(t)$), which serve as the basis for estimating dependency structures \cite{zhao2026comprehensive}.
+This estimator allows us to define the centered observations $g_{ij}(t) = X_{ij}(t) - \hat{\mu}_j(t)$ (the empirical counterpart of $X_{ij}(t) - \mu_j(t)$), which serve as the basis for estimating dependency structures \citep{zhao2026comprehensive}.
 
 For any pair of nodes $(j, k) \in \{1, \dots, p\}^2$, the \textbf{theoretical cross-covariance function} between $X_j$ and $X_k$ is defined by:
 \[
-C_{jk}(t, s) = \operatorname{Cov}\bigl(X_j(t), X_k(s)\bigr) = \mathbb{E}\Bigl[\bigl(X_j(t) - \mu_j(t)\bigr)\bigl(X_k(s) - \mu_k(s)\bigr)\Bigr], \qquad \forall (t, s) \in [0, 1]^2.
+K_{jk}(t, s) = \operatorname{Cov}\bigl(X_j(t), X_k(s)\bigr) = \mathbb{E}\Bigl[\bigl(X_j(t) - \mu_j(t)\bigr)\bigl(X_k(s) - \mu_k(s)\bigr)\Bigr], \qquad \forall (t, s) \in \cT^2.
 \]
-In particular, when $j = k$, $C_{jj}(t, s)$ denotes the autocovariance function of the process $X_j$.
+In particular, when $j = k$, $K_{jj}(t, s)$ denotes the autocovariance function of the process $X_j$.
 
 From the $n$ centered curves $g_{ij}(t)$, the \textbf{empirical estimator} of the cross-covariance function is given by:
 \[
-\hat{C}_{jk}(t, s) = \frac{1}{n} \sum_{i=1}^n g_{ij}(t)\,g_{ik}(s) = \frac{1}{n} \sum_{i=1}^n \bigl(X_{ij}(t) - \hat{\mu}_j(t)\bigr)\bigl(X_{ik}(s) - \hat{\mu}_k(s)\bigr), \qquad \forall (t, s) \in [0, 1]^2.
+\hat{K}_{jk}(t, s) = \frac{1}{n} \sum_{i=1}^n g_{ij}(t)\,g_{ik}(s) = \frac{1}{n} \sum_{i=1}^n \bigl(X_{ij}(t) - \hat{\mu}_j(t)\bigr)\bigl(X_{ik}(s) - \hat{\mu}_k(s)\bigr), \qquad \forall (t, s) \in \cT^2.
 \]
-Finally, this estimated kernel defines the \textbf{empirical cross-covariance operator} $\hat{\Gamma}_{X_j X_k} : L^2([0, 1]) \to L^2([0, 1])$, which maps any function $f \in L^2([0, 1])$ to:
+Finally, this estimated kernel defines the \textbf{empirical cross-covariance operator} $\widehat{\cK}_{jk} : L^2(\cT) \to L^2(\cT)$, which maps any function $f \in L^2(\cT)$ to:
 \[
-(\hat{\Gamma}_{X_j X_k} f)(t) = \int_0^1 \hat{C}_{jk}(t, s) f(s) \, ds.
+(\widehat{\cK}_{jk} f)(t) = \int_{\cT} \hat{K}_{jk}(t, s) f(s) \, ds.
 \]
 
 \subsection{Replacing a curve by a few numbers}\label{sec:kl}
 
-We now make the decomposition above precise. In this subsection we fix one node
+We now diagonalise the covariance operator. In this subsection we fix one node
 and drop its index: $X$ is a centred random element of $L^2(\cT)$ with
 $\E\norm{X}^2 < \infty$, covariance kernel $K(s, t) = \E[X(s)\, X(t)]$ and
-covariance operator $(\cK f)(s) = \int_{\cT} K(s, t)\, f(t)\, dt$, which is the
-operator $\mathcal{C}$ of a single node. Since $\cK$ is compact, self-adjoint
+covariance operator $(\cK f)(s) = \int_{\cT} K(s, t)\, f(t)\, dt$. Since $\cK$ is compact, self-adjoint
 and non-negative, it can be diagonalised.
 
 \begin{theorem}[Spectral decomposition]\label{thm:spectral}
@@ -207,10 +132,7 @@ results can be found in \citet{horvath2012} and \citet{hsing2015}.
 Functional principal component analysis (FPCA) summarises a curve by a few
 numbers, its scores, obtained by projecting it onto the directions along which
 the curves vary most. It is the step that turns the functional problem into a
-matrix problem. In this subsection we fix one node and drop its index: $X$ is a
-centred random element of $L^2(\cT)$ with $\E\norm{X}^2 < \infty$, covariance
-operator $\cK$ and eigenpairs $(\lambda_m, \phi_m)_{m \ge 1}$, with
-$\lambda_1 \ge \lambda_2 \ge \dots \ge 0$ (Section~\ref{sec:kl}).
+matrix problem.
 
 For a random vector $Y \in \R^d$, principal component analysis looks for the
 unit direction $v$ that maximises $\Var(v^\top Y)$, then for the best direction
@@ -271,7 +193,7 @@ The eigenbasis therefore answers three questions at once: in which directions
 the curves vary most, which
 $M$-dimensional summary loses the least information
 (Proposition~\ref{prop:optimal}), and in which coordinates the curve has
-uncorrelated components (Section~\ref{sec:kl}). Each curve reads as the mean
+uncorrelated components (Proposition~\ref{prop:kl}). Each curve reads as the mean
 curve plus a combination of modes, $X(t) = \mu(t) + \sum_{m} \xi_m \phi_m(t)$,
 and a mode is usually displayed by plotting
 $\mu \pm 2 \sqrt{\lambda_m}\, \phi_m$, the effect of a score of plus or minus two
@@ -297,7 +219,7 @@ In practice, the eigenpairs are unknown and must be estimated from discretely
 observed curves. This is the first step of the estimation procedure
 (Section~\ref{sec:scores}).
 
-\subsection{Uncovering the edges}
+\subsection{Uncovering the edges}\label{sec:edges}
 
 \paragraph{Back to $p$ curves.}
 For node $j$, we write $(\lambda_{jm}, \phi_{jm})$ for the eigenpairs of its
@@ -306,7 +228,7 @@ denoted $a_{ijk}$ in \citet{qiao2019} for subject $i$. The scores of a single
 node are uncorrelated, but those of two different nodes are not, and the
 cross-covariance kernels read
 \[
-  C_{jk}(s, t) = \Cov\big( X_j(s), X_k(t) \big)
+  K_{jk}(s, t) = \Cov\big( X_j(s), X_k(t) \big)
   = \sum_{m, m' \ge 1} \Cov(\xi_{jm}, \xi_{km'})\, \phi_{jm}(s)\,
     \phi_{km'}(t) .
 \]
@@ -314,4 +236,76 @@ All the information on the dependence between nodes, and therefore on the
 graph, lies in the covariances between the scores of different nodes. After
 truncation at $M$ scores per node, it is contained in the covariance of the
 Gaussian vector $(\xi_{11}, \dots, \xi_{1M}, \dots, \xi_{p1}, \dots, \xi_{pM})
-\in \R^{pM}$, which is the object estimated in Section~\ref{sec:estimation}.
+\in \R^{pM}$.
+
+\paragraph{Precision and conditional independence.}
+In the classical Gaussian case, the precision matrix $\Theta = \Sigma^{-1}$ is
+well defined when $\Sigma \succ 0$, and zero off-diagonal entries encode
+conditional independence. In the functional case, covariance operators have no
+bounded inverse, so there is no direct operator analogue of $\Theta$. Instead,
+\citet{qiao2019} define the graph through the \emph{conditional}
+cross-covariance function
+\[
+C_{jk}(s,t) = \Cov\big( X_j(s), X_k(t) \mid X_l(u),\ l \neq j,k,\ u \in \cT \big) :
+\]
+there is no edge between $j$ and $k$ if and only if $C_{jk}(s,t) = 0$ for all
+$(s,t) \in \cT^2$. This function must not be confused with the kernel $K_{jk}$,
+which describes the marginal dependence between the two curves.
+
+\paragraph{Truncation to finite blocks.}
+To recover a tractable precision object, practical estimation keeps only the
+first $M$ scores of each curve, turning the $n \times p \times L$ observations
+into vectors of $\R^{pM}$. In the Gaussian setting, the vector of scores has covariance $\Sigma^{M}$ and precision
+$\Theta^{M} = (\Sigma^{M})^{-1}$, and the graph is read on its blocks:
+\[
+E^M = \big\{(j,k) \colon \|\Theta^{M}_{jk}\|_F \neq 0,\; j \neq k\big\}.
+\]
+If the curves are exactly $M$-dimensional, $E^M$ is the true graph $E$
+\citep[Lemma~1]{qiao2019}; otherwise it is an approximation
+(Section~\ref{sec:theory}).
+
+Table~\ref{tab:seven-aspects} summarises the seven shifts from the classical
+graphical setting to the functional one.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}X@{}}
+\toprule
+Aspect & Classical case & Functional case \\
+\midrule
+Nature of a node
+  & real random variable $X_j \in \mathbb{R}$
+  & random function $X_j \in L^2(\mathcal{T})$ \\
+Data structure
+  & $n \times p$ array
+  & $n \times p \times L$ array (curves observed at $L$ time points) \\
+Covariance
+  & matrix $\Sigma \in \mathbb{R}^{p \times p}$
+  & (cross-)covariance operators $\mathcal{K}_{jk} \colon L^2(\mathcal{T}) \to L^2(\mathcal{T})$ \\
+Precision
+  & $\Theta = \Sigma^{-1}$
+  & no bounded inverse: precision is not directly defined \\
+Conditional independence
+  & $\Theta_{jk} = 0$
+  & $C_{jk} = 0$ (conditional cross-covariance); in practice, zero block
+    $\Theta_{jk} \in \mathbb{R}^{M \times M}$ \\
+Dimension
+  & $p$
+  & infinite, reduced to $pM$ by functional PCA \\
+Estimation
+  & graphical lasso, penalty $|\Theta_{jk}|$
+  & functional graphical lasso, penalty $\|\Theta_{jk}\|_F$ \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of the shifts from classical to functional graphical models.}
+\label{tab:seven-aspects}
+\end{table}
+
+\paragraph{The procedure.}
+The graph is thus estimated in two steps. FPCA first reduces each curve to $M$
+scores. A precision matrix $\Theta^M$ with few non-zero blocks is then estimated
+from these scores by a penalised likelihood, the functional graphical lasso
+(Definition~\ref{def:fglasso}), and its non-zero blocks are the edges of the
+estimated graph. Section~\ref{sec:estimation} details both steps.

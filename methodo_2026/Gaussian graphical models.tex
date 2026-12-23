@@ -2,10 +2,9 @@
 % Section 2: Gaussian graphical models (target: 2.5 to 3 pages)
 % ===================================================================
 
-\section{Jumping in with gaussian graphical models}\label{sec:ggm}
+\section{Jumping in with Gaussian graphical models}\label{sec:ggm}
 
-As previously introduced, in many scientific fields, understanding how dozens or hundreds of variables interact simultaneously is a major challenge. To address this need, graphical models have become essential tools. \\ 
-\color{black}
+As previously introduced, in many scientific fields, understanding how dozens or hundreds of variables interact simultaneously is a major challenge. To address this need, graphical models have become essential tools.
 
 The main advantage of graphical models lies in their ability to provide a visual and intuitive representation of complex dependency structures, even in very high dimensions. Another key benefit of graphs is eliminating spurious correlations. Consider a classic example: in the summer, there is a strong correlation between ice cream sales and the number of sunburns. However, eating ice cream does not cause sunburn; both variables are simply influenced by a common third factor, sun exposure. In a graphical model, once the variable \textit{sun} is accounted for, the variables \textit{ice cream} and \textit{sunburns} become conditionally independent.
 
@@ -72,12 +71,12 @@ X_i \perp\!\!\!\perp X_j \mid \mathbf{X}_S.
 
 In other words, knowing the value of $X_j$ provides no
 additional information about $X_i$ once $\mathbf{X}_S$
-is known. (\cite{KollerFriedman2009})
+is known \citep{KollerFriedman2009}.
 
 \paragraph{Edge}
 An edge $(i,j) \in E$ connects two nodes $i$ and $j$ when they are directly
-conditionally dependent given all remaining variables; otherwise, there is no edge between them.
-(\cite{zhao2026comprehensive}) \\
+conditionally dependent given all remaining variables; otherwise, there is no edge between them
+\citep{zhao2026comprehensive}.
 
 A convenient choice is to model $\mathbf{X}$ as a multivariate Gaussian vector with covariance matrix
 $\Sigma$ and precision matrix $\Theta = \Sigma^{-1}$. While $\Sigma$ captures marginal associations,
@@ -90,18 +89,14 @@ X_i \perp\!\!\!\perp X_j \mid \mathbf{X}_{V\setminus\{i,j\}} \iff \Theta_{ij} = 
 \]
 Consequently, the edge set of the Gaussian graphical model is defined by the support of $\Theta$, i.e.,
 $(i,j) \in E \iff \Theta_{ij} \neq 0$, so estimating the graph reduces to identifying the non-zero
-entries of the precision matrix. 
-(\cite{qiao2019}) \\
+entries of the precision matrix \citep{qiao2019}.
 
 \subsection{Hitting the limits of maximum likelihood}\label{sec:mle}
 
 Let $X_1, \dots, X_n$ be independent copies of $X \sim \cN_p(0, \Sigma)$, and let
 $S = \frac{1}{n} \sum_{i=1}^{n} X_i X_i^\top$ be the sample covariance. Written in
 terms of the precision matrix, the log-likelihood is, up to an additive
-constant,
-\color{orange}
-SOURCE?
-\color{black}
+constant \citep{friedman2008},
 \begin{equation}\label{eq:loglik}
   \ell(\Theta) = \frac{n}{2} \Big( \log\det\Theta - \tr(S\Theta) \Big) .
 \end{equation}
@@ -124,15 +119,18 @@ H_{0,jk}: \theta_{jk}=0,
 H_{1,jk}: \theta_{jk}\neq 0.
 \]
 
-Then, when \emph{$n$ >> $p$}, the sample covariance matrix is invertible, allowing partial correlations to be estimated from its inverse. This leads to covariance selection, \cite{Dempster1972} and to multiple testing procedures for Gaussian graphical model selection \cite{DrtonPerlman2007}. Several methods can be used to adjust the resulting $p$-values, including Bonferroni, Holm, Benjamini--Hochberg (BH), and Benjamini--Yekutieli (BY) corrections.
+When $n \gg p$, the sample covariance matrix is invertible, allowing partial correlations to be estimated from its inverse. This leads to covariance selection \citep{Dempster1972} and to multiple testing procedures for Gaussian graphical model selection \citep{DrtonPerlman2007}. Several methods can be used to adjust the resulting $p$-values, including Bonferroni, Holm, Benjamini--Hochberg (BH), and Benjamini--Yekutieli (BY) corrections.
 
-When \emph{$p>n$}, the sample covariance matrix is singular, and this approach is no longer directly applicable. However, high-dimensional multiple testing procedures have been developed based on regularized estimation methods, such as the Lasso, to enable graph estimation while controlling the false discovery rate (FDR) \cite{Liu2013}. These methods are implemented, for instance, in the R package \texttt{SILGGM}.
+When $p > n$, the sample covariance matrix is singular, and this approach is no longer directly applicable. However, high-dimensional multiple testing procedures have been developed based on regularized estimation methods, such as the Lasso, to enable graph estimation while controlling the false discovery rate (FDR) \citep{Liu2013}. These methods are implemented, for instance, in the R package \texttt{SILGGM}.
 
 
-\begin{proposition}[No maximum likelihood estimator when $p > n$ \textcolor{red}{Source : auteur, date}]\label{prop:nomle}
+\begin{proposition}[{No maximum likelihood estimator when $p > n$; \citealp[Theorem~5.1]{lauritzen1996}}]\label{prop:nomle}
 If $p > n$, the function $\Theta \mapsto \log\det\Theta - \tr(S\Theta)$ is
 unbounded above on positive definite matrices.
 \end{proposition}
+
+Indeed, $S$ is then singular: if $Sv = 0$ with $\norm{v} = 1$, the function equals
+$\log(1 + t) - \tr(S)$ at $\Theta = I + t\, v v^\top$, and tends to infinity with $t$.
 
 One therefore needs an estimator that exists when $p > n$ and that sets entries
 of $\Theta$ exactly to zero. Since an edge is a non-zero entry, the natural
@@ -190,8 +188,5 @@ likelihood; the latter tends to select too many edges.
 
 In the functional case, each node carries a curve summarised by $M$ scores.
 Each entry $\Theta_{jk}$ then becomes an $M \times M$ block, and the absolute
-value $|\Theta_{jk}|$ becomes the Frobenius norm $\norm{\Theta_{jk}}_F$. 
-
-
-
-
+value $|\Theta_{jk}|$ becomes the Frobenius norm $\norm{\Theta_{jk}}_F$
+(Section~\ref{sec:fglasso}).

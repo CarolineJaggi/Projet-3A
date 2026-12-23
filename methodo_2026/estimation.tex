@@ -80,81 +80,67 @@ of each node, and the penalty $\gamma$, which sets the number of edges.
 
 \subsection{Estimating the scores}\label{sec:scores}
 
-Fix a node and let $X_1, \dots, X_n$ be independent copies of its curve, whose
-mean is no longer assumed to be zero. The mean and covariance kernel are
-replaced by their empirical versions,
-\[
-  \hat\mu(t) = \frac{1}{n} \sum_{i=1}^{n} X_i(t), \qquad
-  \hat K(s, t) = \frac{1}{n} \sum_{i=1}^{n}
-     \big( X_i(s) - \hat\mu(s) \big) \big( X_i(t) - \hat\mu(t) \big) .
-\]
+Fix a node and drop its index: $X_1, \dots, X_n$ are independent copies of its
+curve, with empirical mean $\hat\mu$ and covariance kernel $\hat K$
+(Section~\ref{sec:measuring}).
 We write $(\hat\lambda_m, \hat\phi_m)$ for the eigenpairs of the operator
 $\widehat{\cK}$ with kernel $\hat K$, and
 $\hat\xi_{im} = \inner{X_i - \hat\mu, \hat\phi_m}$ for the estimated scores.
 
-\begin{proposition}[Empirical FPCA]\label{prop:empirical}
-\begin{enumerate}[label=(\roman*)]
-  \item $\widehat{\cK}$ has rank at most $n - 1$.
-  \item The estimated scores are centred and uncorrelated in the sample:
-        \[
-          \frac{1}{n} \sum_{i=1}^{n} \hat\xi_{im} = 0, \qquad
-          \frac{1}{n} \sum_{i=1}^{n} \hat\xi_{im}\, \hat\xi_{im'}
-             = \hat\lambda_m\, \ind_{\{m = m'\}} .
-        \]
-  \item Among all orthonormal families $(e_1, \dots, e_M)$,
-        $(\hat\phi_1, \dots, \hat\phi_M)$ minimises the average reconstruction
-        error of the centred curves, which then equals
-        $\sum_{m > M} \hat\lambda_m$.
-\end{enumerate}
-\end{proposition}
-
-\begin{proof}
-(i) For every $f$,
-$\widehat{\cK} f = \frac{1}{n} \sum_i \inner{X_i - \hat\mu, f}\, (X_i - \hat\mu)$
-lies in the span of the $n$ centred curves, which has dimension at most
-$n - 1$ since they sum to zero.
-(ii) The first identity follows from $\sum_i (X_i - \hat\mu) = 0$, the second
-from $\frac{1}{n} \sum_i \inner{X_i - \hat\mu, \hat\phi_m}
-\inner{X_i - \hat\mu, \hat\phi_{m'}}
+Since $\widehat{\cK}$ is a covariance operator built from $n$ curves that sum
+to zero, it has rank at most $n - 1$, and the estimated scores are centred and
+uncorrelated in the sample: $\frac{1}{n} \sum_i \hat\xi_{im}\, \hat\xi_{im'}
 = \inner{\widehat{\cK} \hat\phi_m, \hat\phi_{m'}}
-= \hat\lambda_m \inner{\hat\phi_m, \hat\phi_{m'}}$.
-(iii) Apply Proposition~\ref{prop:optimal} to the empirical distribution of the
-centred curves, whose covariance operator is $\widehat{\cK}$.
-\end{proof}
+= \hat\lambda_m \ind_{\{m = m'\}}$. The sample covariance of the $M$ scores of
+a node is therefore exactly $\diag(\hat\lambda_1, \dots, \hat\lambda_M)$.
 
-By (ii), the sample covariance of the $M$ scores of a node is exactly the
-diagonal matrix $\diag(\hat\lambda_1, \dots, \hat\lambda_M)$.
-
-\paragraph{Computation.}
-The curves are only known at $L$ time points, and two methods give the
-eigenpairs and the scores.
+\paragraph{From theory to practice.}
+In theory, the eigenfunctions and the scores are defined by
+\[
+  \int_{\cT} K(s, t)\, \phi_m(t)\, dt = \lambda_m\, \phi_m(s), \quad
+  \norm{\phi_m} = 1, \qquad
+  \xi_m = \int_{\cT} \big( X(t) - \mu(t) \big)\, \phi_m(t)\, dt .
+\]
+In practice,
+neither $\mu$ nor $K$ is known and each curve is only observed at $L$ time
+points $t_1, \dots, t_L$. On a regular grid with step $h = 1/L$, the
+computation takes four steps.
 \begin{enumerate}
-  \item \emph{Discretisation.} On a regular grid with step $h = 1/L$, let
-        $\rho_m$ and $u_m$ be the eigenvalues and unit eigenvectors of the
-        $L \times L$ matrix $G = \big( \hat K(t_\ell, t_{\ell'}) \big)$. A
-        Riemann sum turns the eigen-equation into $h\, G \vec\phi = \lambda
-        \vec\phi$, hence
+  \item \emph{Empirical mean and covariance on the grid.} Compute
+        $\hat\mu(t_\ell)$ and the $L \times L$ matrix
+        $G = \big( \hat K(t_\ell, t_{\ell'}) \big)_{\ell, \ell'}$.
+  \item \emph{Eigendecomposition.} Let $\rho_m$ and $u_m$ be the eigenvalues
+        and unit eigenvectors of $G$, in non-increasing order.
+  \item \emph{Rescaling.} A Riemann sum turns the integral equation into
+        $h\, G \vec\phi = \lambda \vec\phi$, with
+        $\vec\phi = (\phi(t_1), \dots, \phi(t_L))^\top$, and the normalisation
+        $\int \phi^2 = 1$ into $h \sum_\ell \phi(t_\ell)^2 = 1$. Hence
         \[
           \hat\lambda_m = h\, \rho_m, \qquad
-          \hat\phi_m(t_\ell) = u_{m\ell} / \sqrt{h}, \qquad
-          \hat\xi_{im} \approx h \sum_{\ell=1}^{L}
+          \hat\phi_m(t_\ell) = u_{m\ell} / \sqrt{h} .
+        \]
+  \item \emph{Scores.} The integral defining the score is again replaced by a
+        Riemann sum:
+        \[
+          \hat\xi_{im} = h \sum_{\ell=1}^{L}
              \big( X_i(t_\ell) - \hat\mu(t_\ell) \big)\, \hat\phi_m(t_\ell) .
         \]
-        This method is simple but sensitive to measurement noise: with
-        independent noise of variance $\sigma^2$, every $\hat\lambda_m$ is
-        shifted by about $h \sigma^2$. The shift is negligible if it is small
-        compared with $\lambda_M$; otherwise the curves must be smoothed first.
-  \item \emph{Basis expansion.} Each centred curve is represented in a basis of
-        $Q$ functions (B-splines, Fourier), $X_i - \hat\mu \approx c_i^\top b$,
-        with coefficients fitted by least squares, which smooths the noise.
-        With $W = \int_{\cT} b\, b^\top$, FPCA reduces to the ordinary PCA of
-        the transformed coefficients $W^{1/2} c_i$: if $(\hat\lambda_m, u_m)$
-        are the eigenpairs of their covariance matrix, then
-        $\hat\phi_m = b^\top W^{-1/2} u_m$ and
-        $\hat\xi_{im} = c_i^\top W^{1/2} u_m$ \citep{ramsay2005}.
-        % Check in the paper which basis is used (B-splines in our notes).
-        \citet{qiao2019} use a B-spline basis.
 \end{enumerate}
+The sign of each $\hat\phi_m$ is arbitrary, and changing it changes the sign of
+the scores; the estimated graph does not depend on it
+(Section~\ref{sec:fglasso}). This method is sensitive to measurement noise:
+with independent noise of variance $\sigma^2$, every $\hat\lambda_m$ is shifted
+by about $h \sigma^2$, which is negligible only if it is small compared with
+$\lambda_M$. Otherwise, each centred curve is first represented in a basis of
+$Q$ functions (B-splines, Fourier), $X_i - \hat\mu \approx c_i^\top b$, with
+coefficients fitted by least squares, which smooths the noise. With
+$W = \int_{\cT} b\, b^\top$, FPCA then reduces to the ordinary PCA of the
+transformed coefficients $W^{1/2} c_i$: if $(\hat\lambda_m, u_m)$ are the
+eigenpairs of their covariance matrix, then $\hat\phi_m = b^\top W^{-1/2} u_m$
+and $\hat\xi_{im} = c_i^\top W^{1/2} u_m$ \citep{ramsay2005}.
+\citet{qiao2019} use a B-spline basis.
+
+\subsection{Deciding the number of components to keep}
 
 \paragraph{Choice of $M$.}
 The most common criterion is the cumulative fraction of variance explained,
@@ -164,11 +150,10 @@ The most common criterion is the cumulative fraction of variance explained,
 with a threshold of 90 or 95\,\%. An alternative is cross-validation: some time
 points are held out, the curves are reconstructed with $M$ components, and the
 value of $M$ that best predicts the held-out measurements is kept.
-% Check in Section 5.2 of the paper which criterion the authors use.
+\citet{qiao2019} use cross-validation, and keep $M = 6$ components for the EEG
+data, which explain more than 90\,\% of the variance.
 The same $M$ is used for all nodes, so that the blocks of the precision matrix
 are square.
-
-\subsection{Deciding the number of components to keep}
 
 \paragraph{Accuracy.}
 The estimated eigenpairs are those of an operator $\widehat{\cK}$ close to
@@ -205,7 +190,7 @@ This bound has three consequences.
         by the corresponding eigenfunctions is identifiable.
 \end{itemize}
 
-\subsection{Selecting edges block by block}
+\subsection{Selecting edges block by block}\label{sec:fglasso}
 
 \paragraph{Back to $p$ nodes.}
 In the graphical model, $p$ separate FPCAs are performed, one per node, each
@@ -218,8 +203,8 @@ scores,
   \in \R^{pM \times pM},
 \]
 has two kinds of blocks. The diagonal blocks are known in advance:
-$S^M_{jj} = \diag(\hat\lambda_{j1}, \dots, \hat\lambda_{jM})$ by
-Proposition~\ref{prop:empirical}(ii). The off-diagonal blocks
+$S^M_{jj} = \diag(\hat\lambda_{j1}, \dots, \hat\lambda_{jM})$ as shown in
+Section~\ref{sec:scores}. The off-diagonal blocks
 $S^M_{jk} = \frac{1}{n} \sum_i \hat\xi_{ij}\, \hat\xi_{ik}^\top$ are the
 covariances between the scores of two nodes: they are the only place where the
 dependence between nodes enters the method.
@@ -230,10 +215,10 @@ carry the dependence between nodes. A link carried by a low-variance component
 is lost if $M$ is too small.
 \end{remark}
 
-Write $S = S^M$ and $d = pM$. The score vectors $\xi_1, \dots, \xi_n \in \R^d$
-are Gaussian, so their log-likelihood is \eqref{eq:loglik} with $d$ in place of
+Write $S = S^M$. The score vectors $\xi_1, \dots, \xi_n \in \R^{pM}$
+are Gaussian, so their log-likelihood is \eqref{eq:loglik} with $pM$ in place of
 $p$, and by Proposition~\ref{prop:nomle} the maximum likelihood estimator does
-not exist when $d > n$. For the EEG data, $d = 64 \times 6 = 384$ is much larger
+not exist when $pM > n$. For the EEG data, $pM = 64 \times 6 = 384$ is much larger
 than $n = 77$. As in Section~\ref{sec:glasso}, the estimator must be penalised,
 and the natural constraint is the one of the model: few edges, that is, few
 non-zero blocks.
@@ -302,7 +287,7 @@ Let $\hat\Theta$ solve \eqref{eq:fglasso} and $\hat\Sigma = \hat\Theta^{-1}$.
 
 After FPCA, $S_{jj} = \diag(\hat\lambda_{j1}, \dots, \hat\lambda_{jM})$ is
 invertible as soon as $M$ does not exceed the number of non-zero eigenvalues;
-existence of a solution is shown in the supplement of \citet{qiao2019}.
+existence of a solution is shown by \citet{qiao2019}.
 
 \begin{remark}[Invariance to the choice of eigenfunctions]\label{rem:invariance}
 Let $O = \diag(O_1, \dots, O_p)$ with $O_j$ orthogonal of size $M$. Replacing
@@ -314,7 +299,6 @@ neither on the arbitrary sign of the estimated eigenfunctions nor on the choice
 of basis when two eigenvalues are equal, but only on the spaces they span.
 \end{remark}
 
-% Check the details against Section 3 of the paper.
 \subsection{Computing the graph}
 
 As for the graphical lasso \citep{friedman2008}, the precision matrix is updated
@@ -352,7 +336,9 @@ where $\rho = \norm{w_k}_F$ is the unique positive root of
 $\sum_{a,b} \tilde r_{ab}^2 / (a_a b_b \rho + \gamma)^2 = 1$.
 \end{lemma}
 
-After FPCA, $S_{jj}$ is diagonal, so that $Q = I$. The full algorithm reads
+\citet{qiao2019} solve the block equation numerically; diagonalising it, as here,
+leaves a single scalar equation in $\rho$. After FPCA, $S_{jj}$ is diagonal, so that
+$Q = I$. The full algorithm reads
 as follows.
 \begin{enumerate}
   \item Initialise with $\Theta = \diag(S_{jj}^{-1})$, the solution for
@@ -391,6 +377,6 @@ denser. A point on the path can be chosen by a BIC-type criterion, which adds to
 $-2\ell(\hat\Theta)$ a penalty growing with the number of non-zero parameters,
 by cross-validating the log-likelihood on held-out individuals, or by fixing
 the density of the graph in advance.
-% Check in Section 5.2 of the paper: EEG graphs keep about 5% of the edges.
-In the EEG application, \citet{qiao2019} tune $\gamma$ so as to keep about
-5\,\% of the possible edges.
+\citet{qiao2019} avoid AIC and BIC, because the effective number of parameters is
+unclear, and choose the last option: about 5\,\% of the possible edges are kept
+for the EEG data.
