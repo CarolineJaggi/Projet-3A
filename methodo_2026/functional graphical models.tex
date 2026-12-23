@@ -63,7 +63,7 @@ Each node of the graph is a random function $X_i(t)$, $i=1,\dots,p$. Concretely,
 \]
 
 \paragraph{The domain $\mathcal{T}$.}
-Each random function $X_i(t)$ is indexed by a point $t$ of a domain $\mathcal{T}$. The domain $\mathcal{T}$ is a closed subset of the real line, taken \emph{compact} (a closed bounded interval), and $t$ is interpreted as time. In the EEG example, it is a one-second interval. To simplify the notation, we assume that all $p$ functions live on the same domain: $\mathcal{T}_i=\mathcal{T}$ for every $i$. 
+Each random function $X_i(t)$ is indexed by a point $t$ of a domain $\mathcal{T}$. The domain $\mathcal{T}$ is a closed subset of the real line, taken \emph{compact} (a closed bounded interval), and $t$ is interpreted as time. In the EEG example, it is a one-second interval. To simplify the notation, we assume that all $p$ functions live on the same domain: $\mathcal{T}_i=\mathcal{T}$ for every $i$.
 
 \paragraph{The Hilbert space {$L^2(\mathcal{T})$}} We remind that a Hilbert space $\mathcal{H}$ is a vector space equipped with an inner product $\langle\cdot,\cdot\rangle$ and complete for the norm it induces, $\|f\|=\langle f,f\rangle^{1/2}$ (every Cauchy sequence converges). It generalizes Euclidean space $\mathbb{R}^d$: the inner product plays the role of the dot product, but the dimension may be infinite. It is \emph{separable} if it has a countable orthonormal basis $\{\phi_k\}_{k\ge1}$, so that every $f\in\mathcal{H}$ can be written
 \[
@@ -103,12 +103,12 @@ In this basis, $\mathcal{C}$ is thus an ``infinite diagonal matrix'': $\mathcal{
 
 \paragraph{Precision representation}
 In the classical case, there is a precision matrix $\Omega$ defined as the inversion of the variance-covariance matrix  $\Sigma$ which writes: $\Omega=\Sigma^{-1}$. This inversion is possible when $\Sigma$ is positive definite as $\Sigma$ has a smallest eigenvalue $\lambda_{\min}>0$.
-In the functional case, precision representation is more complex. 
+In the functional case, precision representation is more complex.
 Covariance operators are in general not invertible, hence there is no direct analogue of the precision matrix. (???)
 
 
 \paragraph{Conditional independence}
-In the classical case, conditional independance is formalized by zero entries in the precision matrix. 
+In the classical case, conditional independance is formalized by zero entries in the precision matrix.
 
 In other words, nodes j and k are not linked by a node if the conditional cross-variance function equals 0 when evaluated in (j,k). \\
 
@@ -163,6 +163,72 @@ Finally, this estimated kernel defines the \textbf{empirical cross-covariance op
 
 \subsection{Karhunen--Lo\`eve expansion}\label{sec:kl}
 
+We now make the decomposition above precise. In this subsection we fix one node
+and drop its index: $X$ is a centred random element of $L^2(\cT)$ with
+$\E\norm{X}^2 < \infty$, covariance kernel $K(s, t) = \E[X(s)\, X(t)]$ and
+covariance operator $(\cK f)(s) = \int_{\cT} K(s, t)\, f(t)\, dt$, which is the
+operator $\mathcal{C}$ of a single node. Since $\cK$ is compact, self-adjoint
+and non-negative, it can be diagonalised.
+
+\begin{theorem}[Spectral decomposition]\label{thm:spectral}
+There exist an orthonormal family $(\phi_m)_{m \ge 1}$ of $L^2(\cT)$ and real
+numbers $\lambda_1 \ge \lambda_2 \ge \dots \ge 0$ such that
+$\cK \phi_m = \lambda_m \phi_m$ and
+$\cK f = \sum_{m \ge 1} \lambda_m \inner{f, \phi_m}\, \phi_m$ for every
+$f \in L^2(\cT)$. Moreover,
+\[
+  K(s, t) = \sum_{m \ge 1} \lambda_m\, \phi_m(s)\, \phi_m(t), \qquad
+  \sum_{m \ge 1} \lambda_m = \E\norm{X}^2 < \infty .
+\]
+\end{theorem}
+
+The expansion of the kernel is Mercer's theorem; it converges in
+$L^2(\cT^2)$, and uniformly when $K$ is continuous. Since the eigenvalues have a
+finite sum, $\lambda_m \to 0$: this is precisely why $\cK$ has no bounded
+inverse, and why a precision operator cannot be defined directly. Projecting
+the curve on the eigenfunctions gives its coordinates in this basis.
+
+\begin{proposition}[Karhunen--Lo\`eve expansion]\label{prop:kl}
+Let $\xi_m = \inner{X, \phi_m}$ be the $m$-th \emph{score} of $X$. Then:
+\begin{enumerate}[label=(\roman*)]
+  \item $\E(\xi_m) = 0$ and $\Cov(\xi_m, \xi_{m'}) = \lambda_m \ind_{\{m = m'\}}$;
+  \item $X = \sum_{m \ge 1} \xi_m \phi_m$ in $L^2(\cT)$, and the truncation
+        error is
+        \[
+          \E\,\norm[\Big]{ X - \sum_{m=1}^{M} \xi_m \phi_m }^2
+          = \sum_{m > M} \lambda_m \xrightarrow[M \to \infty]{} 0 ;
+        \]
+  \item if $X$ is Gaussian, the scores are independent and
+        $\xi_m \sim \cN(0, \lambda_m)$.
+\end{enumerate}
+\end{proposition}
+
+A random curve is thus the infinite-dimensional analogue of a random vector
+written in the eigenbasis of its covariance: its coordinates are uncorrelated,
+with variances $\lambda_m$ that decrease to zero. In the Gaussian case, the
+curve is equivalent to the sequence of independent numbers
+$(\xi_m)_{m \ge 1}$. Keeping the first $M$ scores replaces the curve by the
+finite-dimensional vector $(\xi_1, \dots, \xi_M)$, at the price of the
+variance $\sum_{m > M} \lambda_m$ of the dropped components. Proofs of these
+results can be found in \citet{horvath2012} and \citet{hsing2015}.
+
+\paragraph{Back to $p$ curves.}
+For node $j$, we write $(\lambda_{jm}, \phi_{jm})$ for the eigenpairs of its
+covariance operator and $\xi_{jm} = \inner{X_j, \phi_{jm}}$ for its scores,
+denoted $a_{ijk}$ in \citet{qiao2019} for subject $i$. The scores of a single
+node are uncorrelated, but those of two different nodes are not, and the
+cross-covariance kernels read
+\[
+  C_{jk}(s, t) = \Cov\big( X_j(s), X_k(t) \big)
+  = \sum_{m, m' \ge 1} \Cov(\xi_{jm}, \xi_{km'})\, \phi_{jm}(s)\,
+    \phi_{km'}(t) .
+\]
+All the information on the dependence between nodes, and therefore on the
+graph, lies in the covariances between the scores of different nodes. After
+truncation at $M$ scores per node, it is contained in the covariance of the
+Gaussian vector $(\xi_{11}, \dots, \xi_{1M}, \dots, \xi_{p1}, \dots, \xi_{pM})
+\in \R^{pM}$, which is the object estimated in Section~\ref{sec:estimation}.
+
 \subsection{Functional principal component analysis}\label{sec:fpca}
 
 Functional principal component analysis (FPCA) summarises a curve by a few
@@ -171,7 +237,7 @@ the curves vary most. It is the step that turns the functional problem into a
 matrix problem. In this subsection we fix one node and drop its index: $X$ is a
 centred random element of $L^2(\cT)$ with $\E\norm{X}^2 < \infty$, covariance
 operator $\cK$ and eigenpairs $(\lambda_m, \phi_m)_{m \ge 1}$, with
-$\lambda_1 \ge \lambda_2 \ge \dots \ge 0$ (Section~\ref{sec:covop}).
+$\lambda_1 \ge \lambda_2 \ge \dots \ge 0$ (Section~\ref{sec:kl}).
 
 For a random vector $Y \in \R^d$, principal component analysis looks for the
 unit direction $v$ that maximises $\Var(v^\top Y)$, then for the best direction
@@ -229,7 +295,7 @@ with equality for $e_m = \phi_m$.
 % \end{proof}
 
 The eigenbasis therefore answers three questions at once: in which directions
-the curves vary most (Proposition~\ref{prop:variational}), which
+the curves vary most, which
 $M$-dimensional summary loses the least information
 (Proposition~\ref{prop:optimal}), and in which coordinates the curve has
 uncorrelated components (Section~\ref{sec:kl}). Each curve reads as the mean
@@ -257,4 +323,3 @@ standard deviations.
 In practice, the eigenpairs are unknown and must be estimated from discretely
 observed curves. This is the first step of the estimation procedure
 (Section~\ref{sec:scores}).
-
