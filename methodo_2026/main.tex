@@ -4,16 +4,22 @@
 
 \maketitle
 
-\input{abstract}
+\vspace{0.5cm}
+
+\begin{abstract}
+Graphical models describe the conditional dependence structure between many variables. This report studies their extension to functional data, where each node of the graph is a random curve, such as the EEG signal recorded at one electrode. We first recall Gaussian graphical models and the graphical lasso,
+which estimates a sparse precision matrix. The functional setting raises a specific difficulty: covariance operators are compact and have no bounded inverse, so a precision operator cannot be defined directly. Following Qiao and al.\ (2019), each curve is first reduced to a finite number of scores by
+functional principal component analysis (FPCA). A block-sparse precision matrix is then estimated with the functional graphical lasso, which penalises the Frobenius norm of each off-diagonal block, so that an entire block is either kept or set to zero. We detail the optimality conditions of this estimator and a block coordinate descent algorithm. The choice of its two tuning parameters, the number of components $M$ and the penalty $\gamma$ is also discussed. \\ 
+
+\noindent Key words : Functional Graphical Models, Lasso Regularization, Gaussian graphical models
+
+\end{abstract}
+
+\vspace{0.5cm}
 
 \tableofcontents
 
-{\color{red}
-Il faut impérativement avoir un fichier .bib à jour. En effet, lorsque vous
-écrivez vous utilisez des articles ou ouvrages \ldots{} mais dans quelques
-semaines vous souvenir où vous avez trouvé telle ou telle information sera plus
-difficile : autant le faire à chaud.
-}
+\newpage
 
 \input{introduction}
 
@@ -33,8 +39,11 @@ difficile : autant le faire à chaud.
 
 \input{theory}
 
+\newpage
 
 \input{discussion}
+
+\newpage
 
 \bibliographystyle{plainnat}
 \bibliography{references}

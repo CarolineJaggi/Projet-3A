@@ -2,7 +2,7 @@
 % Section 5: Estimation (target: 2 to 2.5 pages)
 % ===================================================================
 
-\section{Estimation: the functional graphical lasso}\label{sec:estimation}
+\section{Rebuilding the graph with the functional graphical lasso}\label{sec:estimation}
 
 A precision operator that does not exist cannot be estimated directly.
 \citet{qiao2019} therefore proceed in two steps: each curve is first summarised
@@ -35,8 +35,6 @@ Step & Input & Output & Tuning \\
 The first step deals with the infinite dimension of each node, the second with
 the large number of nodes. Their errors add up, and controlling them is the
 purpose of the theory in Section~\ref{sec:theory}.
-
-\subsection{Two sources of dimensionality}\label{sec:dimension}
 
 In the scalar case, the precision matrix has $p(p+1)/2$ parameters, and when
 $p > n$ the sample covariance is singular: one relies on the sparsity of the
@@ -80,7 +78,7 @@ This has three consequences.
 The method therefore has two tuning parameters: $M$, which sets the complexity
 of each node, and the penalty $\gamma$, which sets the number of edges.
 
-\subsection{Estimated scores}\label{sec:scores}
+\subsection{Estimating the scores}\label{sec:scores}
 
 Fix a node and let $X_1, \dots, X_n$ be independent copies of its curve, whose
 mean is no longer assumed to be zero. The mean and covariance kernel are
@@ -170,6 +168,8 @@ value of $M$ that best predicts the held-out measurements is kept.
 The same $M$ is used for all nodes, so that the blocks of the precision matrix
 are square.
 
+\subsection{Deciding the number of components to keep}
+
 \paragraph{Accuracy.}
 The estimated eigenpairs are those of an operator $\widehat{\cK}$ close to
 $\cK$. The following classical bound, proved in \citet{bosq2000} and
@@ -205,6 +205,7 @@ This bound has three consequences.
         by the corresponding eigenfunctions is identifiable.
 \end{itemize}
 
+\subsection{Selecting edges block by block}
 
 \paragraph{Back to $p$ nodes.}
 In the graphical model, $p$ separate FPCAs are performed, one per node, each
@@ -228,8 +229,6 @@ FPCA keeps the directions of largest variance of each node, not those that
 carry the dependence between nodes. A link carried by a low-variance component
 is lost if $M$ is too small.
 \end{remark}
-
-\subsection{Penalised likelihood}\label{sec:fglasso}
 
 Write $S = S^M$ and $d = pM$. The score vectors $\xi_1, \dots, \xi_n \in \R^d$
 are Gaussian, so their log-likelihood is \eqref{eq:loglik} with $d$ in place of
@@ -273,6 +272,8 @@ entries one by one, leaving zeros scattered inside the blocks without removing
 whole blocks, hence without producing a graph. The same mechanism appears in
 the optimality conditions of \eqref{eq:fglasso}.
 
+\subsection{Characterizing the solution}
+
 \begin{proposition}[Optimality conditions]\label{prop:kkt}
 A matrix $\hat\Theta \succ 0$ solves \eqref{eq:fglasso} if and only if there is
 a symmetric matrix $Z$, with blocks $Z_{jk}$, such that
@@ -313,9 +314,9 @@ neither on the arbitrary sign of the estimated eigenfunctions nor on the choice
 of basis when two eigenvalues are equal, but only on the spaces they span.
 \end{remark}
 
-\subsection{Algorithm and choice of \texorpdfstring{$\gamma$}{gamma}}\label{sec:algo}
-
 % Check the details against Section 3 of the paper.
+\subsection{Computing the graph}
+
 As for the graphical lasso \citep{friedman2008}, the precision matrix is updated
 one node at a time. Fix a node $j$ and reorder the coordinates so that it comes
 last:
@@ -378,6 +379,8 @@ $\norm{S_{jk}}_F > \gamma$, the solution has no edge between two connected
 components of this graph, which can then be solved separately. This is the
 block version of the screening rule of \citet{witten2011} and
 \citet{mazumder2012}.
+
+\subsection{Choosing the density of the graph}
 
 \paragraph{Choice of $\gamma$.}
 By Corollary~\ref{cor:kkt}(iii), $\gamma_{\max} = \max_{j \neq k}

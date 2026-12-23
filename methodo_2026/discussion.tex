@@ -1,0 +1,12 @@
+% ===================================================================
+% Section 6: Discussion (target: 1 page)
+% ===================================================================
+
+\section{Discussion}\label{sec:discussion}
+
+In a functional graphical model the precision matrix of the classical case is no longer directly available. The functional graphical lasso overcomes this issue in two steps: functional principal component analysis turns each curve into $M$
+scores, and a group-type penalty then selects the edges through the blocks of the precision matrix of these scores. \\
+
+However, this strategy has several limitations. First, the estimated graph is that of the truncated scores, which may differ from the graph of the underlying curves. Second, functional principal components capture the variance of each node, not the dependence between nodes: a link carried by a low-variance component can be missed. Third, the results depend on $M$ and $\gamma$, for which several selection criteria can lead to different graphs. Finally, the interpretation of zero blocks
+as conditional independence relies on Gaussianity, and an edge does not imply a direct or causal influence. \\
+

@@ -2,121 +2,112 @@
 % Section 2: Gaussian graphical models (target: 2.5 to 3 pages)
 % ===================================================================
 
-\section{Gaussian graphical models}\label{sec:ggm}
+\section{Jumping in with gaussian graphical models}\label{sec:ggm}
 
-\subsection{Marginal and conditional independence}\label{sec:indep}
+As previously introduced, in many scientific fields, understanding how dozens or hundreds of variables interact simultaneously is a major challenge. To address this need, graphical models have become essential tools. \\ 
+\color{black}
 
-Let $X = (X_1, \dots, X_p)^\top \sim \mathcal{N}_p(0, \Sigma)$ with
-$\Sigma \succ 0$, let $\Theta = \Sigma^{-1}$ be the precision matrix, and let
-$G = (V, E)$ be a graph on $V = \{1, \dots, p\}$. In a graphical model, the
-notion of interest is conditional independence. For a Gaussian vector,
-$\Sigma_{jk} = 0$ expresses the marginal independence of $X_j$ and $X_k$,
-whereas $\Theta_{jk} = 0$ expresses their conditional independence given all
-the other variables, as stated in the following proposition.
+The main advantage of graphical models lies in their ability to provide a visual and intuitive representation of complex dependency structures, even in very high dimensions. Another key benefit of graphs is eliminating spurious correlations. Consider a classic example: in the summer, there is a strong correlation between ice cream sales and the number of sunburns. However, eating ice cream does not cause sunburn; both variables are simply influenced by a common third factor, sun exposure. In a graphical model, once the variable \textit{sun} is accounted for, the variables \textit{ice cream} and \textit{sunburns} become conditionally independent.
 
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    node distance=2.6cm and 3.2cm,
+    every node/.style={
+      circle, draw, thick, minimum size=2cm,
+      align=center, font=\small\sffamily, fill=blue!6
+    },
+    edge_undir/.style={-, thick, draw=black!85},
+    edge_ind/.style={dashed, thick, draw=red!70!black}
+  ]
+    % Nodes
+    \node (sun) {Sun};
+    \node (ice) [below left=2.2cm and 1.8cm of sun] {Ice cream\\sales};
+    \node (burn) [below right=2.2cm and 1.8cm of sun] {Sunburns};
 
-The graph is therefore defined by the support of $\Theta$, not by that of
-$\Sigma$. Neither notion implies the other, as the next two examples show.
+    % Undirected conditional edges
+    \draw[edge_undir] (sun) -- (ice);
+    \draw[edge_undir] (sun) -- (burn);
 
-\begin{example}[Common cause: marginal dependence, conditional independence]
-Ice cream sales and the number of drownings are correlated, hence marginally
-dependent. But if temperature is their only common cause, they are
-conditionally independent given temperature:
-\[
-  \text{Ice cream} \indep \text{Drownings} \mid \text{Temperature} .
-\]
-In the two-node graph, Ice cream and Drownings are linked
-(Figure~\ref{fig:icecream}, left). As soon as temperature is added, the edge
-disappears (Figure~\ref{fig:icecream}, right).
-\end{example}
-
-\begin{figure}[H]
-\centering
-\begin{subfigure}{0.4\textwidth}
-\centering
-\begin{tikzpicture}
-  \node[vertex] (G) {Ice\\cream};
-  \node[vertex, right=1.8cm of G] (N) {Drown-\\ings};
-  \draw[link] (G) -- (N);
-\end{tikzpicture}
-\caption{Without temperature}
-\end{subfigure}
-\hfill
-\begin{subfigure}{0.55\textwidth}
-\centering
-\begin{tikzpicture}
-  \node[vertex] (G) {Ice\\cream};
-  \node[vertex, right=0.8cm of G] (T) {Temper-\\ature};
-  \node[vertex, right=0.8cm of T] (N) {Drown-\\ings};
-  \draw[link] (G) -- (T) -- (N);
-\end{tikzpicture}
-\caption{With temperature}
-\end{subfigure}
-\caption{Common cause: the Ice cream--Drownings edge disappears once
-temperature is taken into account.}
-\label{fig:icecream}
+    % Absent direct edge (conditionally independent given Sun)
+    \draw[edge_ind] (ice) -- node[above, draw=none, fill=none, font=\footnotesize\itshape, text=red!70!black] {no direct edge\\(cond. indep.)} (burn);
+  \end{tikzpicture}
+  \caption{Undirected graphical model illustration: once \emph{Sun} is conditioned on, \emph{Ice cream sales} and \emph{Sunburns} are conditionally independent.}
+  \label{fig:exemple_soleil}
 \end{figure}
 
-\begin{example}[Common effect: marginal independence, conditional dependence]
-Two independent coins $P_1$ and $P_2$ are tossed, and a bell $C$ rings if both
-coins land on the same side. Without any other information, $P_1$ tells us
-nothing about $P_2$: $P_1 \indep P_2$. But if the bell has rung and $P_1$ landed
-on heads, then $P_2$ must have landed on heads too:
+In this example, sun, ice cream sales, and sunburns are called nodes, and the links representing their direct dependencies are called edges. Once the \textit{sun} node is taken into account, no direct edge is drawn between \textit{ice cream} and \textit{sunburns} (see Figure~\ref{fig:exemple_soleil}).
+
+Graphs are distinguished into directed graphs and undirected graphs (which carry no notion of direction between two variables). Throughout this work, we will focus on undirected graphs.
+
+
+\subsection{Characterizing marginal and conditional independence}\label{sec:indep}
+
+In practice, one often seeks to understand the relationships among $p$ real-valued variables
+$\mathbf{X} = (X_1, \dots, X_p)^\top$. Suppose we observe $n$ independent individuals (or realizations),
+collected in an $n \times p$ data matrix. From this table, the goal is to infer an undirected graph
+$G = (V, E)$ on the node set $V = \{1, \dots, p\}$, analogous to Figure~\ref{fig:exemple_soleil},
+where edges represent direct conditional dependence between variables once the remaining ones are
+accounted for.
+
+\paragraph{Node} A node $i \in V$ represents a random variable $X_i$ of the vector
+$\mathbf{X} = (X_1, \dots, X_p)^\top$.
+
+\paragraph{Conditional independence} Two random variables $X_i$ and $X_j$ are said to be
+conditionally independent given a set of random variables
+$\mathbf{X}_S$ if, for all possible values of these variables,
+their conditional joint distribution factorizes as
+
 \[
-  P_1 \indep P_2 \qquad \text{but} \qquad P_1 \not\!\indep P_2 \mid C .
+p(x_i,x_j \mid \mathbf{x}_S)
+=
+p(x_i \mid \mathbf{x}_S)
+p(x_j \mid \mathbf{x}_S).
 \]
-Conditioning on a common effect creates dependence between its causes. The
-conditional independence graph therefore contains a $P_1$--$P_2$ edge
-(Figure~\ref{fig:bell}, right), even though the two coins have no direct link
-in the mechanism that generates the data.
-\end{example}
 
-\begin{figure}[H]
-\centering
-\begin{subfigure}{0.4\textwidth}
-\centering
-\begin{tikzpicture}
-  \node[vertex] (P1) {$P_1$};
-  \node[vertex, right=1.8cm of P1] (P2) {$P_2$};
-\end{tikzpicture}
-\caption{Without the bell}
-\end{subfigure}
-\hfill
-\begin{subfigure}{0.55\textwidth}
-\centering
-\begin{tikzpicture}
-  \node[vertex] (P1) {$P_1$};
-  \node[vertex, right=1.8cm of P1] (P2) {$P_2$};
-  \node[vertex] (C) at ($(P1)!0.5!(P2) + (0,-1.8)$) {$C$};
-  \draw[link] (P1) -- (C) -- (P2);
-  \draw[link] (P1) -- (P2);
-\end{tikzpicture}
-\caption{With the bell}
-\end{subfigure}
-\caption{Common effect: a $P_1$--$P_2$ edge appears once the bell is taken
-into account.}
-\label{fig:bell}
-\end{figure}
+This is denoted by
+\[
+X_i \perp\!\!\!\perp X_j \mid \mathbf{X}_S.
+\]
 
-\begin{remark}
-An edge in the graph thus means ``dependence once everything else is known'',
-not necessarily ``direct influence''. This must be kept in mind when
-interpreting an estimated graph.
-\end{remark}
+In other words, knowing the value of $X_j$ provides no
+additional information about $X_i$ once $\mathbf{X}_S$
+is known. (\cite{KollerFriedman2009})
 
-\subsection{Likelihood and why the MLE is not enough}\label{sec:mle}
+\paragraph{Edge}
+An edge $(i,j) \in E$ connects two nodes $i$ and $j$ when they are directly
+conditionally dependent given all remaining variables; otherwise, there is no edge between them.
+(\cite{zhao2026comprehensive}) \\
+
+A convenient choice is to model $\mathbf{X}$ as a multivariate Gaussian vector with covariance matrix
+$\Sigma$ and precision matrix $\Theta = \Sigma^{-1}$. While $\Sigma$ captures marginal associations,
+$\Theta$ directly encodes conditional independence: a zero partial correlation between $X_i$ and
+$X_j$ given $\mathbf{X}_{V\setminus\{i,j\}}$ is equivalent to a zero off-diagonal entry in $\Theta$.
+Intuitively, $\Theta_{ij} = 0$ means that once the linear effects of all other variables are removed,
+$X_i$ and $X_j$ carry no direct information about each other:
+\[
+X_i \perp\!\!\!\perp X_j \mid \mathbf{X}_{V\setminus\{i,j\}} \iff \Theta_{ij} = 0.
+\]
+Consequently, the edge set of the Gaussian graphical model is defined by the support of $\Theta$, i.e.,
+$(i,j) \in E \iff \Theta_{ij} \neq 0$, so estimating the graph reduces to identifying the non-zero
+entries of the precision matrix. 
+(\cite{qiao2019}) \\
+
+\subsection{Hitting the limits of maximum likelihood}\label{sec:mle}
 
 Let $X_1, \dots, X_n$ be independent copies of $X \sim \cN_p(0, \Sigma)$, and let
 $S = \frac{1}{n} \sum_{i=1}^{n} X_i X_i^\top$ be the sample covariance. Written in
 terms of the precision matrix, the log-likelihood is, up to an additive
 constant,
+\color{orange}
+SOURCE?
+\color{black}
 \begin{equation}\label{eq:loglik}
   \ell(\Theta) = \frac{n}{2} \Big( \log\det\Theta - \tr(S\Theta) \Big) .
 \end{equation}
 It depends on the data only through $S$, and it is concave in $\Theta$. When $S$
 is invertible, setting the gradient $\frac{n}{2}(\Theta^{-1} - S)$ to zero gives
-the maximum likelihood estimator $\hat\Theta = S^{-1}$. This estimator is not
-suited to graph estimation, for three reasons.
+the maximum likelihood estimator $\hat\Theta = S^{-1}$. This estimator is not suited to graph estimation, for three reasons.
 \begin{itemize}
   \item \emph{It is dense.} With probability one, no entry of $S^{-1}$ is exactly
         zero, so the estimated graph is complete, whatever the true graph.
@@ -126,7 +117,19 @@ suited to graph estimation, for three reasons.
   \item \emph{It does not exist when $p > n$.}
 \end{itemize}
 
-\begin{proposition}[No maximum likelihood estimator when $p > n$]\label{prop:nomle}
+Nevertheless, under the Gaussian assumption, the sample covariance matrix follows a Wishart distribution. This provides an alternative approach to graph estimation based on multiple hypothesis testing, where each edge is assessed through the null hypothesis
+\[
+H_{0,jk}: \theta_{jk}=0,
+\qquad \text{against} \qquad
+H_{1,jk}: \theta_{jk}\neq 0.
+\]
+
+Then, when \emph{$n$ >> $p$}, the sample covariance matrix is invertible, allowing partial correlations to be estimated from its inverse. This leads to covariance selection, \cite{Dempster1972} and to multiple testing procedures for Gaussian graphical model selection \cite{DrtonPerlman2007}. Several methods can be used to adjust the resulting $p$-values, including Bonferroni, Holm, Benjamini--Hochberg (BH), and Benjamini--Yekutieli (BY) corrections.
+
+When \emph{$p>n$}, the sample covariance matrix is singular, and this approach is no longer directly applicable. However, high-dimensional multiple testing procedures have been developed based on regularized estimation methods, such as the Lasso, to enable graph estimation while controlling the false discovery rate (FDR) \cite{Liu2013}. These methods are implemented, for instance, in the R package \texttt{SILGGM}.
+
+
+\begin{proposition}[No maximum likelihood estimator when $p > n$ \textcolor{red}{Source : auteur, date}]\label{prop:nomle}
 If $p > n$, the function $\Theta \mapsto \log\det\Theta - \tr(S\Theta)$ is
 unbounded above on positive definite matrices.
 \end{proposition}
@@ -135,7 +138,7 @@ One therefore needs an estimator that exists when $p > n$ and that sets entries
 of $\Theta$ exactly to zero. Since an edge is a non-zero entry, the natural
 assumption is that the graph is sparse.
 
-\subsection{The graphical lasso}\label{sec:glasso}
+\subsection{Making the graph sparse with the graphical lasso}\label{sec:glasso}
 
 The graphical lasso \citep{friedman2008} adds an $\ell_1$ penalty on the
 off-diagonal entries of the precision matrix:
@@ -187,5 +190,8 @@ likelihood; the latter tends to select too many edges.
 
 In the functional case, each node carries a curve summarised by $M$ scores.
 Each entry $\Theta_{jk}$ then becomes an $M \times M$ block, and the absolute
-value $|\Theta_{jk}|$ becomes the Frobenius norm $\norm{\Theta_{jk}}_F$
-(Section~\ref{sec:fglasso}).
+value $|\Theta_{jk}|$ becomes the Frobenius norm $\norm{\Theta_{jk}}_F$. 
+
+
+
+
