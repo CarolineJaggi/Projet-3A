@@ -5,8 +5,9 @@
 \section{Jumping in with gaussian graphical models}\label{sec:ggm}
 
 As previously introduced, in many scientific fields, understanding how dozens or hundreds of variables interact simultaneously is a major challenge. To address this need, graphical models have become essential tools. \\ 
+\color{black}
 
-Their main advantage lies in their ability to provide a visual and intuitive representation of complex dependency structures, even in very high dimensions. Another key benefit of graphs is eliminating spurious correlations. Consider a classic example: in the summer, there is a strong correlation between ice cream sales and the number of sunburns. However, eating ice cream does not cause sunburn; both variables are simply influenced by a common third factor, sun exposure. In a graphical model, once the variable \textit{sun} is accounted for, the variables \textit{ice cream} and \textit{sunburns} become conditionally independent.
+The main advantage of graphical models lies in their ability to provide a visual and intuitive representation of complex dependency structures, even in very high dimensions. Another key benefit of graphs is eliminating spurious correlations. Consider a classic example: in the summer, there is a strong correlation between ice cream sales and the number of sunburns. However, eating ice cream does not cause sunburn; both variables are simply influenced by a common third factor, sun exposure. In a graphical model, once the variable \textit{sun} is accounted for, the variables \textit{ice cream} and \textit{sunburns} become conditionally independent.
 
 \begin{figure}[htbp]
   \centering
@@ -42,21 +43,55 @@ Graphs are distinguished into directed graphs and undirected graphs (which carry
 
 \subsection{Characterizing marginal and conditional independence}\label{sec:indep}
 
-In practice, one often seeks to understand the relationships among $p$ variables
-$X = (X_1, \dots, X_p)^\top$. For simplicity, we assume these variables take real
-values. Suppose we observe $n$ independent individuals (or realizations), collected in
-an $n \times p$ data matrix. From this table, the goal is to infer an
-undirected graph $G = (V, E)$ on the set of $V = \{1, \dots, p\}$,
-analogous to Figure~\ref{fig:exemple_soleil}, where edges represent direct dependence
-between variables once the remaining ones are accounted for. \\ 
+In practice, one often seeks to understand the relationships among $p$ real-valued variables
+$\mathbf{X} = (X_1, \dots, X_p)^\top$. Suppose we observe $n$ independent individuals (or realizations),
+collected in an $n \times p$ data matrix. From this table, the goal is to infer an undirected graph
+$G = (V, E)$ on the node set $V = \{1, \dots, p\}$, analogous to Figure~\ref{fig:exemple_soleil},
+where edges represent direct conditional dependence between variables once the remaining ones are
+accounted for.
 
-A convenient choice is to model $X$ as a multivariate Gaussian vector: while $\Sigma$ captures marginal links, the precision matrix $\Theta = \Sigma^{-1}$ directly encodes conditional independence.In this Gaussian setting, conditional independence between $X_j$ and $X_k$ given all other variables corresponds to a zero partial correlation, which is equivalent to a zero off-diagonal entry in the precision matrix
-($\Theta_{jk} = 0$). Intuitively, $\Theta_{jk} = 0$ means that once the linear
-effects of all remaining variables are removed, $X_j$ and $X_k$ carry no direct
-information about each other. Ultimately, the goal is to identify which pairs
-of variables have no edge between them: a zero entry in $\Theta$ means there is
-no edge between variables $j$ and $k$ in the graph $G$, whereas $\Theta_{jk} \neq 0$
-indicates a direct conditional link.
+\paragraph{Node} A node $i \in V$ represents a random variable $X_i$ of the vector
+$\mathbf{X} = (X_1, \dots, X_p)^\top$.
+
+\paragraph{Conditional independence} Two random variables $X_i$ and $X_j$ are said to be
+conditionally independent given a set of random variables
+$\mathbf{X}_S$ if, for all possible values of these variables,
+their conditional joint distribution factorizes as
+
+\[
+p(x_i,x_j \mid \mathbf{x}_S)
+=
+p(x_i \mid \mathbf{x}_S)
+p(x_j \mid \mathbf{x}_S).
+\]
+
+This is denoted by
+\[
+X_i \perp\!\!\!\perp X_j \mid \mathbf{X}_S.
+\]
+
+In other words, knowing the value of $X_j$ provides no
+additional information about $X_i$ once $\mathbf{X}_S$
+is known. (\cite{KollerFriedman2009})
+
+\paragraph{Edge}
+An edge $(i,j) \in E$ connects two nodes $i$ and $j$ when they are directly
+conditionally dependent given all remaining variables; otherwise, there is no edge between them.
+(\cite{zhao2026comprehensive}) \\
+
+A convenient choice is to model $\mathbf{X}$ as a multivariate Gaussian vector with covariance matrix
+$\Sigma$ and precision matrix $\Theta = \Sigma^{-1}$. While $\Sigma$ captures marginal associations,
+$\Theta$ directly encodes conditional independence: a zero partial correlation between $X_i$ and
+$X_j$ given $\mathbf{X}_{V\setminus\{i,j\}}$ is equivalent to a zero off-diagonal entry in $\Theta$.
+Intuitively, $\Theta_{ij} = 0$ means that once the linear effects of all other variables are removed,
+$X_i$ and $X_j$ carry no direct information about each other:
+\[
+X_i \perp\!\!\!\perp X_j \mid \mathbf{X}_{V\setminus\{i,j\}} \iff \Theta_{ij} = 0.
+\]
+Consequently, the edge set of the Gaussian graphical model is defined by the support of $\Theta$, i.e.,
+$(i,j) \in E \iff \Theta_{ij} \neq 0$, so estimating the graph reduces to identifying the non-zero
+entries of the precision matrix. 
+(\cite{qiao2019}) \\
 
 \subsection{Hitting the limits of maximum likelihood}\label{sec:mle}
 
@@ -64,13 +99,15 @@ Let $X_1, \dots, X_n$ be independent copies of $X \sim \cN_p(0, \Sigma)$, and le
 $S = \frac{1}{n} \sum_{i=1}^{n} X_i X_i^\top$ be the sample covariance. Written in
 terms of the precision matrix, the log-likelihood is, up to an additive
 constant,
+\color{orange}
+SOURCE?
+\color{black}
 \begin{equation}\label{eq:loglik}
   \ell(\Theta) = \frac{n}{2} \Big( \log\det\Theta - \tr(S\Theta) \Big) .
 \end{equation}
 It depends on the data only through $S$, and it is concave in $\Theta$. When $S$
 is invertible, setting the gradient $\frac{n}{2}(\Theta^{-1} - S)$ to zero gives
-the maximum likelihood estimator $\hat\Theta = S^{-1}$. This estimator is not
-suited to graph estimation, for three reasons.
+the maximum likelihood estimator $\hat\Theta = S^{-1}$. This estimator is not suited to graph estimation, for three reasons.
 \begin{itemize}
   \item \emph{It is dense.} With probability one, no entry of $S^{-1}$ is exactly
         zero, so the estimated graph is complete, whatever the true graph.
@@ -80,16 +117,17 @@ suited to graph estimation, for three reasons.
   \item \emph{It does not exist when $p > n$.}
 \end{itemize}
 
-\color{red}
-A nuancer.
-Un commentaire sur le fond. Dans un modèle Gaussien, on connait la loi de $nS^2$ (loi de Wishart). Il serait alors sans doute possible de faire des tests multiples sur les hypothèses nulles "$\theta_{j,k}=0$" ? La réponse est oui
-\begin{itemize}
-    \item $n\geq p$ : covariance selection, Dempster 1972, test avec la corrélation partielle empirique, plusieurs type de correction des p-valeurs (Bonferroni, Holm, BH, BY) -- (covariance selection, Dempster 1972)
-    \item $p>n$ : des approches de tests multiple existent, mais il y a toujours de l'estimation lasso, package R SILGGM
-\end{itemize}
-Drton et Perlman, Multiple testing and error control in Gaussian graphical model selection, Statistical Science, 2007.\\ 
-Liu, Gaussian graphical model estimation with false discovery rate control, Annals of Statistics, 2013.
-\color{black}
+Nevertheless, under the Gaussian assumption, the sample covariance matrix follows a Wishart distribution. This provides an alternative approach to graph estimation based on multiple hypothesis testing, where each edge is assessed through the null hypothesis
+\[
+H_{0,jk}: \theta_{jk}=0,
+\qquad \text{against} \qquad
+H_{1,jk}: \theta_{jk}\neq 0.
+\]
+
+Then, when \emph{$n$ >> $p$}, the sample covariance matrix is invertible, allowing partial correlations to be estimated from its inverse. This leads to covariance selection, \cite{Dempster1972} and to multiple testing procedures for Gaussian graphical model selection \cite{DrtonPerlman2007}. Several methods can be used to adjust the resulting $p$-values, including Bonferroni, Holm, Benjamini--Hochberg (BH), and Benjamini--Yekutieli (BY) corrections.
+
+When \emph{$p>n$}, the sample covariance matrix is singular, and this approach is no longer directly applicable. However, high-dimensional multiple testing procedures have been developed based on regularized estimation methods, such as the Lasso, to enable graph estimation while controlling the false discovery rate (FDR) \cite{Liu2013}. These methods are implemented, for instance, in the R package \texttt{SILGGM}.
+
 
 \begin{proposition}[No maximum likelihood estimator when $p > n$ \textcolor{red}{Source : auteur, date}]\label{prop:nomle}
 If $p > n$, the function $\Theta \mapsto \log\det\Theta - \tr(S\Theta)$ is
@@ -152,8 +190,7 @@ likelihood; the latter tends to select too many edges.
 
 In the functional case, each node carries a curve summarised by $M$ scores.
 Each entry $\Theta_{jk}$ then becomes an $M \times M$ block, and the absolute
-value $|\Theta_{jk}|$ becomes the Frobenius norm $\norm{\Theta_{jk}}_F$
-(Section~\ref{sec:fglasso}).
+value $|\Theta_{jk}|$ becomes the Frobenius norm $\norm{\Theta_{jk}}_F$. 
 
 
 
