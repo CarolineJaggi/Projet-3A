@@ -4,7 +4,12 @@
 
 \section{When nodes become curves: functional graphical models}\label{sec:graphicalmodels}
 
-\subsection{Functional Data and Challenges}
+This section follows four steps: what functional data are (Section~\ref{sec:fdata}),
+how the dependence between two curves is measured (Section~\ref{sec:measuring}),
+how a curve is reduced to a few numbers (Section~\ref{sec:kl}), and how the graph is
+finally defined from these numbers (Section~\ref{sec:edges}).
+
+\subsection{Functional data and their covariance}\label{sec:fdata}
 
 We consider a graph $G = (V, E)$ with $V = \{1,\dots,p\}$, observed
 over $n$ subjects on a compact domain $\mathcal{T} \subset \mathbb{R}$ (taken
@@ -12,7 +17,7 @@ common to all nodes for notational simplicity, e.g., a one-second interval in
 EEG). A \textbf{functional random variable} is a measurable map
 $X = \{X(t),\, t \in \mathcal{T}\} : \Omega \to \mathcal{H}$ taking values in a
 separable Hilbert space $\mathcal{H}$ of functions; a \textbf{functional datum}
-is one realization of $X$. In a functional graphical model, each node $j \in V$
+is one realization of $X$ \citep{ramsay2005,hsing2015}. In a functional graphical model, each node $j \in V$
 carries such a random function $X_j \in L^2(\mathcal{T})$, and each subject
 $i \in \{1,\dots,n\}$ yields a curve $X_{ij}(t)$ (typically recorded on a grid
 of $L$ time points).
@@ -39,7 +44,7 @@ $\cK_{jk} \colon L^2(\cT) \to L^2(\cT)$, defined by
 (\cK_{jk}\, g)(t) = \int_{\cT} K_{jk}(t,s)\,g(s)\,ds,
 \]
 with kernel $K_{jk}(t,s) = \Cov(X_j(t), X_k(s))$. For a single node, the
-covariance operator $\cK_{jj}$ is:
+covariance operator $\cK_{jj}$ is \citep{horvath2012,hsing2015}:
 \begin{itemize}
   \item \textbf{Self-adjoint:} $\langle f, \cK_{jj}\, g \rangle = \langle \cK_{jj} f, g \rangle$, i.e.\ $K_{jj}(s,t) = K_{jj}(t,s)$ (and $\cK_{kj} = \cK_{jk}^*$ for two nodes).
   \item \textbf{Positive:} $\langle f, \cK_{jj} f \rangle = \Var(\langle f, X_j \rangle) \ge 0$ for every $f \in \mathcal{H}$.
@@ -132,7 +137,7 @@ results can be found in \citet{horvath2012} and \citet{hsing2015}.
 Functional principal component analysis (FPCA) summarises a curve by a few
 numbers, its scores, obtained by projecting it onto the directions along which
 the curves vary most. It is the step that turns the functional problem into a
-matrix problem.
+matrix problem \citep{ramsay2005}.
 
 For a random vector $Y \in \R^d$, principal component analysis looks for the
 unit direction $v$ that maximises $\Var(v^\top Y)$, then for the best direction

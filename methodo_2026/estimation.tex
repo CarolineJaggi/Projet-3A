@@ -7,7 +7,8 @@
 A precision operator that does not exist cannot be estimated directly.
 \citet{qiao2019} therefore proceed in two steps: each curve is first summarised
 by a few scores, then a block-sparse precision matrix is estimated from these
-scores (Table~\ref{tab:twostep}).
+scores (Table~\ref{tab:twostep}). Sections~\ref{sec:scores} and~\ref{sec:components}
+cover the first step, Sections~\ref{sec:fglasso} to~\ref{sec:density} the second.
 
 \begin{table}[H]
 \centering
@@ -36,6 +37,7 @@ The first step deals with the infinite dimension of each node, the second with
 the large number of nodes. Their errors add up, and controlling them is the
 purpose of the theory in Section~\ref{sec:theory}.
 
+\paragraph{Why the problem is high-dimensional.}
 In the scalar case, the precision matrix has $p(p+1)/2$ parameters, and when
 $p > n$ the sample covariance is singular: one relies on the sparsity of the
 graph. In the functional case, the infinite dimension of each node adds to the
@@ -140,7 +142,7 @@ eigenpairs of their covariance matrix, then $\hat\phi_m = b^\top W^{-1/2} u_m$
 and $\hat\xi_{im} = c_i^\top W^{1/2} u_m$ \citep{ramsay2005}.
 \citet{qiao2019} use a B-spline basis.
 
-\subsection{Deciding the number of components to keep}
+\subsection{Deciding the number of components to keep}\label{sec:components}
 
 \paragraph{Choice of $M$.}
 The most common criterion is the cumulative fraction of variance explained,
@@ -270,6 +272,7 @@ a symmetric matrix $Z$, with blocks $Z_{jk}$, such that
 \]
 \end{proposition}
 
+\needspace{5\baselineskip}
 \begin{corollary}\label{cor:kkt}
 Let $\hat\Theta$ solve \eqref{eq:fglasso} and $\hat\Sigma = \hat\Theta^{-1}$.
 \begin{enumerate}[label=(\roman*)]
@@ -366,7 +369,7 @@ components of this graph, which can then be solved separately. This is the
 block version of the screening rule of \citet{witten2011} and
 \citet{mazumder2012}.
 
-\subsection{Choosing the density of the graph}
+\subsection{Choosing the density of the graph}\label{sec:density}
 
 \paragraph{Choice of $\gamma$.}
 By Corollary~\ref{cor:kkt}(iii), $\gamma_{\max} = \max_{j \neq k}
